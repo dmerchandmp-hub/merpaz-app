@@ -1,0 +1,32 @@
+{
+ "name": "Auditoría ISO 50001:2018",
+ "short_name": "Auditoría 50001",
+ "description": "Lista de verificación, hallazgos e informe de auditoría del Sistema de Gestión de la Energía. Con fines académicos.",
+ "lang": "es",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#f1f7fb",
+ "theme_color": "#7fcdf5",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
