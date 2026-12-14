@@ -95,6 +95,9 @@
   .calendario{list-style:none;padding:0}.calendario li{background:#eef6f0;border-left:5px solid var(--rojo);border-radius:8px;padding:8px 12px;margin-bottom:8px}
   .audio{background:#eef6f0;border:2px solid var(--pino2);border-radius:12px;padding:12px 14px}
   .audio audio{width:100%}
+  .parte{font-weight:700;color:var(--pino2);margin:12px 0 2px!important;font-size:.9em}
+  .verso{margin:0 0 6px}
+  .coro-letra{margin:0 0 6px;font-weight:600;color:var(--rojo2)}
   .villa{background:#fbe9ea;border:2px solid #f3c6cb;border-radius:12px;padding:12px 14px}
   .villa label{display:block;font-size:.85em;color:#7a6a5a;margin:6px 0 4px}
   .villa textarea{width:100%;min-height:150px;font:16px/1.6 Lora,Georgia,serif;padding:10px 12px;border:1px solid #e2b8bd;border-radius:10px;background:#fff;color:var(--tinta);resize:vertical}
@@ -189,7 +192,7 @@
 <div class="audio">
 <p style="margin:0 0 8px">Escúchenlo y cántenlo juntos.</p>
 <audio controls preload="none" src="villancico-merpaz.mp3"></audio>
-
+<details class="gozos" style="margin-top:10px"><summary>Toca para ver la letra y seguir la canción</summary><p class="parte">Intro</p><p class="verso">(pandereta y pajaritos)</p><p class="parte">Estrofa 1</p><p class="verso">Se encienden las luces,<br>el árbol brilla allá,<br>y frente al nacimiento<br>nos volvemos a abrazar.<br>Hay un niño entre las pajas,<br>una estrella y mucho amor,<br>es Jesús nuestro tesoro,<br>el regalo del Señor.</p><p class="parte">Estrofa 2</p><p class="verso">Patty y Diego de la mano<br>han construido este hogar,<br>con Mateo, Valentina y Pedro,<br>tantas historias por contar.<br>Cada abrazo, cada risa,<br>cada lágrima también,<br>son pedacitos de una vida<br>que Dios nos permitió tener.</p><p class="parte">Puente</p><p class="verso">Que no falte la ternura,<br>que no se apague la fe,<br>que Jesús nazca en nosotros<br>y nos mantenga siempre en pie.</p><p class="parte">Coro</p><p class="coro-letra">Es Navidad, es nuestro hogar,<br>familia MERPAZ unidos para amar.<br>Brillan las luces, el árbol y la ilusión,<br>pero Jesús es la estrella de nuestro corazón.<br>Es Navidad, tiempo de unión,<br>que Dios bendiga nuestra familia con amor.<br>Y aunque los años nos hagan cambiar,<br>que nunca nos falte un abrazo al regresar…<br>un abrazo al regresar.</p></details>
 </div>
 <h3>Villancico</h3>
 <div class="villa">
@@ -423,7 +426,7 @@ function gozosHTML(){ return `<h3>Gozos</h3>
 <ol>${GOZOS.map(g=>`<li><p>${g}</p><p class="coro">${ESTRIBILLO}</p></li>`).join("")}</ol>
 </details>`; }
 const AUDIO_SRC = "villancico-merpaz.mp3";
-const LETRA = "";
+const LETRA = "<p class=\"parte\">Intro</p><p class=\"verso\">(pandereta y pajaritos)</p><p class=\"parte\">Estrofa 1</p><p class=\"verso\">Se encienden las luces,<br>el árbol brilla allá,<br>y frente al nacimiento<br>nos volvemos a abrazar.<br>Hay un niño entre las pajas,<br>una estrella y mucho amor,<br>es Jesús nuestro tesoro,<br>el regalo del Señor.</p><p class=\"parte\">Estrofa 2</p><p class=\"verso\">Patty y Diego de la mano<br>han construido este hogar,<br>con Mateo, Valentina y Pedro,<br>tantas historias por contar.<br>Cada abrazo, cada risa,<br>cada lágrima también,<br>son pedacitos de una vida<br>que Dios nos permitió tener.</p><p class=\"parte\">Puente</p><p class=\"verso\">Que no falte la ternura,<br>que no se apague la fe,<br>que Jesús nazca en nosotros<br>y nos mantenga siempre en pie.</p><p class=\"parte\">Coro</p><p class=\"coro-letra\">Es Navidad, es nuestro hogar,<br>familia MERPAZ unidos para amar.<br>Brillan las luces, el árbol y la ilusión,<br>pero Jesús es la estrella de nuestro corazón.<br>Es Navidad, tiempo de unión,<br>que Dios bendiga nuestra familia con amor.<br>Y aunque los años nos hagan cambiar,<br>que nunca nos falte un abrazo al regresar…<br>un abrazo al regresar.</p>";
 function audioHTML(){ return `<h3>Villancico de la familia MERPAZ</h3>
 <div class="audio">
 <p style="margin:0 0 8px">Escúchenlo y cántenlo juntos.</p>
