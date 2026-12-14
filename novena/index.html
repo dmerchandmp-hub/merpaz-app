@@ -642,7 +642,7 @@ function ir(i, mover){
     try{ ta.value = localStorage.getItem("novena-villa-"+ta.dataset.k) || ""; }catch(e){}
   });
   $("tab-"+t.id).scrollIntoView({block:"nearest",inline:"center"});
-  if(location.hash !== "#"+t.id) history.replaceState(null,"","#"+t.id);
+  try{ if(location.hash !== "#"+t.id) history.replaceState(null,"","#"+t.id); }catch(e){}
   if(mover) $("tabs").scrollIntoView({block:"start"});
 }
 
