@@ -63,6 +63,8 @@
   .tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 10px;scrollbar-width:thin;position:sticky;top:0;z-index:5;
     background:linear-gradient(var(--pino) 85%,transparent)}
   .tabs button{flex:none;scroll-snap-align:start;font:700 15px Lora,Georgia,serif;border:2px solid var(--oro);background:transparent;color:#fff;border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer}
+  .tabs button{line-height:1.2;text-align:center;border-radius:16px}
+  .tabs small,.indice small{display:block;font-weight:400;font-size:12px;opacity:.9;white-space:nowrap}
   .tabs button[aria-selected=true]{background:var(--oro);color:var(--pino);}
   .tabs button:focus-visible,.nav button:focus-visible,.letra button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .letra{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}
@@ -109,28 +111,20 @@
   .nav button{font:700 16px Lora,Georgia,serif;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer;background:linear-gradient(var(--rojo),var(--rojo2));color:#fff;box-shadow:0 4px 0 #5c0714}
   .nav button.sec{background:#fff;color:var(--pino2);border:2px solid var(--pino2);box-shadow:none}
   .indice{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-  .indice a{color:#fff;border:2px solid var(--oro);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:700;font-size:15px}
+  .indice a{color:#fff;border:2px solid var(--oro);border-radius:16px;text-align:center;line-height:1.25;padding:8px 14px;text-decoration:none;font-weight:700;font-size:15px}
   .sec{margin-bottom:18px}
   .volver{text-align:right;margin:14px 0 0}.volver a{color:var(--pino2);font-weight:700}
   footer{color:#fff;text-align:center;font-family:"Mountains of Christmas",Georgia,serif;font-size:24px;margin-top:18px}
 </style>
   <main class="card" id="panel" role="tabpanel" hidden></main>
-  <div id="estatico"><div id="indice"></div><nav class="indice"><a href="#s-inicio">Inicio</a><a href="#s-oracion">Oración inicial</a><a href="#s-dia-1">Día 1</a><a href="#s-dia-2">Día 2</a><a href="#s-dia-3">Día 3</a><a href="#s-dia-4">Día 4</a><a href="#s-dia-5">Día 5</a><a href="#s-dia-6">Día 6</a><a href="#s-dia-7">Día 7</a><a href="#s-dia-8">Día 8</a><a href="#s-dia-9">Día 9</a><a href="#s-cierre">Cierre</a></nav><section class="card sec" id="s-inicio"><svg class="ilus" viewBox="0 0 320 160" role="img" aria-label="Cúpulas azules de la Catedral de Cuenca bajo la estrella de Belén"><defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a4a"/><stop offset="1" stop-color="#2c5d86"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs><rect width="320" height="160" fill="url(#cielo)"/><circle cx="20" cy="18" r="1.4" fill="#fff" opacity=".8"/><circle cx="60" cy="40" r="1.4" fill="#fff" opacity=".8"/><circle cx="110" cy="14" r="1.4" fill="#fff" opacity=".8"/><circle cx="250" cy="22" r="1.4" fill="#fff" opacity=".8"/><circle cx="290" cy="48" r="1.4" fill="#fff" opacity=".8"/><circle cx="200" cy="36" r="1.4" fill="#fff" opacity=".8"/><circle cx="150" cy="52" r="1.4" fill="#fff" opacity=".8"/><circle cx="30" cy="70" r="1.4" fill="#fff" opacity=".8"/><circle cx="166" cy="22" r="19.2" fill="url(#halo)"/><polygon points="166.0,14.0 168.0,19.3 173.6,19.5 169.2,23.0 170.7,28.5 166.0,25.4 161.3,28.5 162.8,23.0 158.4,19.5 164.0,19.3" fill="#f2c14e"/><path d="M0 120 L40 92 L78 112 L120 80 L170 112 L215 86 L262 110 L300 90 L320 100 V140 H0z" fill="#174a3a" opacity=".85"/><g fill="#3b82c4" stroke="#1d4e8a" stroke-width="2"><path d="M70 92 a26 26 0 0 1 52 0z"/><path d="M134 80 a32 32 0 0 1 64 0z"/><path d="M210 92 a26 26 0 0 1 52 0z"/></g><g fill="#fffdf7"><rect x="94" y="56" width="4" height="12"/><rect x="90" y="60" width="12" height="3"/><rect x="164" y="36" width="4" height="12"/><rect x="160" y="40" width="12" height="3"/><rect x="234" y="56" width="4" height="12"/><rect x="230" y="60" width="12" height="3"/></g><rect x="60" y="92" width="210" height="44" fill="#c98a5a"/><rect x="134" y="80" width="64" height="12" fill="#c98a5a"/><rect x="80" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="110" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="190" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="220" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="152" y="100" width="28" height="36" rx="14" fill="#5a3a22"/><path d="M0 132 Q80 122 160 130 T320 128 V160 H0z" fill="#2b3a2e"/></svg>
+  <div id="estatico"><div id="indice"></div><nav class="indice"><a href="#s-inicio">Inicio</a><a href="#s-oracion">Oración inicial</a><a href="#s-dia-1">Día 1<small>Dom 13 · 3 p.m.</small><small>Greta</small></a><a href="#s-dia-2">Día 2<small>Mar 15 · 7 p.m.</small><small>MERPAZ</small></a><a href="#s-dia-3">Día 3<small>Mar 15 · 7 p.m.</small><small>MERPAZ</small></a><a href="#s-dia-4">Día 4<small>Jue 17 · 7 p.m.</small><small>Gustavo</small></a><a href="#s-dia-5">Día 5<small>Jue 17 · 7 p.m.</small><small>Gustavo</small></a><a href="#s-dia-6">Día 6<small>Dom 20 · 3 p.m.</small><small>Alvarado Pazmiño</small></a><a href="#s-dia-7">Día 7<small>Dom 20 · 3 p.m.</small><small>Alvarado Pazmiño</small></a><a href="#s-dia-8">Día 8<small>Mar 22 · 7 p.m.</small><small>Ximena</small></a><a href="#s-dia-9">Día 9<small>Por confirmar</small><small>Greta</small></a><a href="#s-cierre">Cierre</a></nav><section class="card sec" id="s-inicio"><svg class="ilus" viewBox="0 0 320 160" role="img" aria-label="Cúpulas azules de la Catedral de Cuenca bajo la estrella de Belén"><defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2a4a"/><stop offset="1" stop-color="#2c5d86"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs><rect width="320" height="160" fill="url(#cielo)"/><circle cx="20" cy="18" r="1.4" fill="#fff" opacity=".8"/><circle cx="60" cy="40" r="1.4" fill="#fff" opacity=".8"/><circle cx="110" cy="14" r="1.4" fill="#fff" opacity=".8"/><circle cx="250" cy="22" r="1.4" fill="#fff" opacity=".8"/><circle cx="290" cy="48" r="1.4" fill="#fff" opacity=".8"/><circle cx="200" cy="36" r="1.4" fill="#fff" opacity=".8"/><circle cx="150" cy="52" r="1.4" fill="#fff" opacity=".8"/><circle cx="30" cy="70" r="1.4" fill="#fff" opacity=".8"/><circle cx="166" cy="22" r="19.2" fill="url(#halo)"/><polygon points="166.0,14.0 168.0,19.3 173.6,19.5 169.2,23.0 170.7,28.5 166.0,25.4 161.3,28.5 162.8,23.0 158.4,19.5 164.0,19.3" fill="#f2c14e"/><path d="M0 120 L40 92 L78 112 L120 80 L170 112 L215 86 L262 110 L300 90 L320 100 V140 H0z" fill="#174a3a" opacity=".85"/><g fill="#3b82c4" stroke="#1d4e8a" stroke-width="2"><path d="M70 92 a26 26 0 0 1 52 0z"/><path d="M134 80 a32 32 0 0 1 64 0z"/><path d="M210 92 a26 26 0 0 1 52 0z"/></g><g fill="#fffdf7"><rect x="94" y="56" width="4" height="12"/><rect x="90" y="60" width="12" height="3"/><rect x="164" y="36" width="4" height="12"/><rect x="160" y="40" width="12" height="3"/><rect x="234" y="56" width="4" height="12"/><rect x="230" y="60" width="12" height="3"/></g><rect x="60" y="92" width="210" height="44" fill="#c98a5a"/><rect x="134" y="80" width="64" height="12" fill="#c98a5a"/><rect x="80" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="110" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="190" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="220" y="102" width="14" height="22" rx="7" fill="#7a4a2a"/><rect x="152" y="100" width="28" height="36" rx="14" fill="#5a3a22"/><path d="M0 132 Q80 122 160 130 T320 128 V160 H0z" fill="#2b3a2e"/></svg>
 <h2>El Niño Viajero de Cuenca</h2>
 <p class="fecha">Cómo rezar esta novena</p>
 <p>Nos reunimos en una casa distinta, al final del día y alrededor del pesebre. Cada noche se sigue este orden:</p>
 <ul class="orden"><li>Oración inicial</li><li>Evangelio y reflexión</li><li>Comentemos</li><li>Compromiso</li><li>Peticiones, gozos y oración final</li><li>Villancico</li></ul>
 <p>Las noches en que toca rezar dos días, se hace la oración inicial una vez, se leen los dos Evangelios con sus reflexiones y compromisos, y se termina una sola vez con peticiones, gozos y oración final. El 24, en Nochebuena, se coloca al Niño en el pesebre.</p>
-<h3>Calendario de casas</h3>
-<p>Entre semana a las 7 p.m. y los domingos a las 3 p.m.</p>
-<ul class="calendario">
-<li><b>Domingo 13, 3 p.m.</b> · Día 1 · Casa de Greta Barreto</li>
-<li><b>Martes 15, 7 p.m.</b> · Días 2 y 3 · Casa familia MERPAZ</li>
-<li><b>Jueves 17, 7 p.m.</b> · Días 4 y 5 · Casa de Gustavo Pazmiño</li>
-<li><b>Domingo 20, 3 p.m.</b> · Días 6 y 7 · Casa familia Alvarado Pazmiño</li>
-<li><b>Martes 22, 7 p.m.</b> · Día 8 · Casa de Ximena Pazmiño</li>
-<li><b>Fecha por confirmar</b> · Día 9 · Casa de Greta Barreto</li>
-</ul>
+<h3>Fechas y casas</h3>
+<p>Entre semana a las 7 p.m. y los domingos a las 3 p.m. Cada botón de día muestra la fecha, la hora y la casa donde nos reunimos.</p>
 <h3>Su historia</h3>
 <p>El corazón de la Navidad cuencana es una pequeña imagen del Niño Jesús, de unos 30 centímetros, tallada en madera en 1823 por encargo de doña Josefa Heredia. Durante años la familia solo le rezaba la novena en casa.</p>
 <p>La imagen pasó por varias generaciones hasta llegar a monseñor Miguel Cordero Crespo. En 1961 él la llevó a Tierra Santa y a Roma, donde la bendijo el papa Juan XXIII. Cuando regresó a Cuenca, la devota Rosa Pulla exclamó “¡Ya viene el Viajero!”, y desde entonces se le llama el Niño Viajero.</p>
@@ -539,16 +533,8 @@ const INICIO = `
 <p>Nos reunimos en una casa distinta, al final del día y alrededor del pesebre. Cada noche se sigue este orden:</p>
 ${ORDEN}
 <p>Las noches en que toca rezar dos días, se hace la oración inicial una vez, se leen los dos Evangelios con sus reflexiones y compromisos, y se termina una sola vez con peticiones, gozos y oración final. El 24, en Nochebuena, se coloca al Niño en el pesebre.</p>
-<h3>Calendario de casas</h3>
-<p>Entre semana a las 7 p.m. y los domingos a las 3 p.m.</p>
-<ul class="calendario">
-<li><b>Domingo 13, 3 p.m.</b> · Día 1 · Casa de Greta Barreto</li>
-<li><b>Martes 15, 7 p.m.</b> · Días 2 y 3 · Casa familia MERPAZ</li>
-<li><b>Jueves 17, 7 p.m.</b> · Días 4 y 5 · Casa de Gustavo Pazmiño</li>
-<li><b>Domingo 20, 3 p.m.</b> · Días 6 y 7 · Casa familia Alvarado Pazmiño</li>
-<li><b>Martes 22, 7 p.m.</b> · Día 8 · Casa de Ximena Pazmiño</li>
-<li><b>Fecha por confirmar</b> · Día 9 · Casa de Greta Barreto</li>
-</ul>
+<h3>Fechas y casas</h3>
+<p>Entre semana a las 7 p.m. y los domingos a las 3 p.m. Cada botón de día muestra la fecha, la hora y la casa donde nos reunimos.</p>
 <h3>Su historia</h3>
 <p>El corazón de la Navidad cuencana es una pequeña imagen del Niño Jesús, de unos 30 centímetros, tallada en madera en 1823 por encargo de doña Josefa Heredia. Durante años la familia solo le rezaba la novena en casa.</p>
 <p>La imagen pasó por varias generaciones hasta llegar a monseñor Miguel Cordero Crespo. En 1961 él la llevó a Tierra Santa y a Roma, donde la bendijo el papa Juan XXIII. Cuando regresó a Cuenca, la devota Rosa Pulla exclamó “¡Ya viene el Viajero!”, y desde entonces se le llama el Niño Viajero.</p>
@@ -608,10 +594,11 @@ ${lista(d.c)}
 ${gozosHTML()}
 ${d.audio?audioHTML():villa("dia-"+(i+1), d.v)}`;
 
+const SUBS = ["Dom 13 · 3 p.m.|Greta", "Mar 15 · 7 p.m.|MERPAZ", "Mar 15 · 7 p.m.|MERPAZ", "Jue 17 · 7 p.m.|Gustavo", "Jue 17 · 7 p.m.|Gustavo", "Dom 20 · 3 p.m.|Alvarado Pazmiño", "Dom 20 · 3 p.m.|Alvarado Pazmiño", "Mar 22 · 7 p.m.|Ximena", "Por confirmar|Greta"];
 const TABS = [
   {id:"inicio",n:"Inicio",h:IL.inicio+INICIO},
   {id:"oracion",n:"Oración inicial",h:IL.oracion+ORACION},
-  ...DIAS.map((d,i)=>({id:"dia-"+(i+1),n:"Día "+(i+1),h:diaHTML(d,i)})),
+  ...DIAS.map((d,i)=>({id:"dia-"+(i+1),n:"Día "+(i+1),sub:SUBS[i],h:diaHTML(d,i)})),
   {id:"cierre",n:"Cierre",h:IL.cierre+CIERRE}
 ];
 
@@ -619,7 +606,7 @@ const $ = id => document.getElementById(id);
 let actual = 0;
 $("estatico").remove(); $("tabs").hidden=false; $("panel").hidden=false; $("letra").hidden=false;
 
-$("tabs").innerHTML = TABS.map((t,i)=>`<button role="tab" id="tab-${t.id}" data-i="${i}" aria-selected="false">${t.n}</button>`).join("");
+$("tabs").innerHTML = TABS.map((t,i)=>`<button role="tab" id="tab-${t.id}" data-i="${i}" aria-selected="false">${t.n}${t.sub?t.sub.split("|").map(x=>`<small>${x}</small>`).join(""):""}</button>`).join("");
 
 function ir(i, mover){
   actual = Math.max(0, Math.min(TABS.length-1, i));
