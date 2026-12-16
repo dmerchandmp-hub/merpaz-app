@@ -120,7 +120,7 @@ a.lk{color:var(--brand);text-decoration:underline;cursor:pointer}
 mark{background:#fff1a8;padding:0 1px}
 input.cell.inl{display:inline-block;width:90px;border-bottom:1px solid #999}
 .tri{display:grid;gap:2px}.tri label{display:grid;grid-template-columns:78px 1fr;align-items:center;font:12px Arial,sans-serif;color:var(--gray)}
-.bhelp{background:var(--brand)!important;color:#fff!important;border-color:#fff!important}.guia .gx{max-height:68vh;overflow:auto;font:14px/1.5 Arial,sans-serif}.guia details{border:1px solid #d5dbe2;border-radius:6px;margin:0 0 6px;padding:6px 10px}.guia summary{cursor:pointer;font-weight:700;color:var(--brand)}.guia ul{margin:6px 0;padding-left:20px}.guia li{margin:3px 0}
+.bhelp{background:var(--brand)!important;color:#fff!important;border-color:#fff!important}.guia{max-width:min(1000px,96vw)}.guia .gx{max-height:68vh;overflow:auto;font:14px/1.5 Arial,sans-serif}.guia details{border:1px solid #d5dbe2;border-radius:6px;margin:0 0 6px;padding:6px 10px}.guia summary{cursor:pointer;font-weight:700;color:var(--brand)}.guia ul{margin:6px 0;padding-left:20px}.guia li{margin:3px 0}
 .warnbox{border-left:5px solid var(--red);background:#fff5f4;padding:8px 12px;font-size:14px;margin:0 0 12px}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:#fff;z-index:30;box-shadow:-6px 0 24px rgba(0,0,0,.2);padding:16px;overflow:auto;transform:translateX(105%);transition:transform .2s}
 .side.open{transform:none}
@@ -165,7 +165,7 @@ dialog textarea{width:100%;min-height:200px;font:13px ui-monospace,monospace;bor
 <nav class="line" aria-label="Etapa"><ol id="line"></ol></nav>
 <p class="note" id="note"></p>
 <nav class="nav" aria-label="Secciones" id="nav"></nav>
-<dialog id="dGuia" class="guia"><form method="dialog"><h2 style="margin-top:0;color:var(--brand)">Cómo se utiliza</h2><div class="gx">
+<dialog id="dGuia" class="guia"><form method="dialog"><h2 style="margin-top:0;color:var(--brand)">Cómo se utiliza</h2><div class="gx"><video id="vGuia" controls playsinline preload="none" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0b1f3a;margin-bottom:10px"></video><p class="hint" id="vMsg" style="margin:0 0 8px">Video de 1 min 48 s. Debajo están los pasos por escrito.</p>
 <p>Herramienta para seguir un contrato público de la EMOV EP desde la fase preparatoria hasta la liquidación, con los controles de la LOSNCP y su Reglamento General. Funciona en el navegador: no necesita cuenta ni instalación.</p>
 <details open><summary>1. Empezar</summary><ul><li>Al abrir se carga un <b>contrato de ejemplo</b> para conocer la herramienta. Pulse <b>Nuevo</b> y escriba SI para empezar en blanco.</li><li>Lo que escribe se guarda solo en <b>este navegador</b>. Para respaldar o pasar el contrato a otra persona use <b>Guardar archivo</b> (.json) y, para retomarlo, <b>Abrir</b>.</li><li>Use un archivo por contrato y guárdelo al cerrar cada etapa: el nombre lleva el código del proceso, la etapa y la fecha.</li></ul></details>
 <details><summary>2. Etapas y validación</summary><ul><li>La línea superior muestra las 6 etapas: Preparatoria, Precontractual, Suscripción y arranque, Ejecución, Recepción, y Liquidación y cierre.</li><li>En cada etapa solo se editan los campos que le corresponden; los demás quedan bloqueados.</li><li>El botón <b>Validación</b> abre la ficha de control: en rojo lo que falta, en amarillo lo que se puede justificar y en verde lo cumplido. <b>Ir</b> lleva al campo; el número de cada artículo abre su texto.</li><li>Para avanzar, escriba el nombre y cargo del responsable y pulse <b>Pasar a…</b>; queda registrado en el historial. <b>Devolver</b> regresa a la etapa anterior con el motivo.</li></ul></details>
@@ -886,7 +886,7 @@ h+=T('Peticiones del contratista',['Recibida','Asunto','Respondida','Oficio'],D.
 h+=T('Habilitantes',['Etapa','Documento','Base legal','Aplica','Cumplido','Fecha','Referencia'],DOCS.map(([e,k,n,b,f])=>{const d=D.docs[k]||{};return[ETAPAS[e-1],n,b,f(D)?'Sí':'No',d.ok?'Sí':'No',d.fecha||'',d.ref||'']}));
 download(fname()+'_'+fd(hoy())+'.xls','<html><head><meta charset="utf-8"><style>th{background:#1B6DB0;color:#fff}td,th{font-family:Cambria}</style></head><body>'+h+'</body></html>','application/vnd.ms-excel')};
 let rw=0;const ro=new ResizeObserver(()=>{const el=document.getElementById('fS');if(el&&Math.abs(el.clientWidth-rw)>8){rw=el.clientWidth;curva(calc())}});
-document.getElementById('bHelp').onclick=()=>{const g=document.getElementById('dGuia');try{g.showModal()}catch(e){g.setAttribute('open','')}};
+{const g=document.getElementById('dGuia'),v=document.getElementById('vGuia');v.addEventListener('error',()=>{if(!v.dataset.f){v.dataset.f=1;v.src='https://dmerchandmp-hub.github.io/merpaz-app/emov/guia.mp4';v.play().catch(()=>{})}else document.getElementById('vMsg').textContent='No se pudo cargar el video (requiere internet). Los pasos están por escrito debajo.'});document.getElementById('bHelp').onclick=()=>{if(!v.getAttribute('src'))v.src='guia.mp4';try{g.showModal()}catch(e){g.setAttribute('open','')}v.play().catch(()=>{})};g.addEventListener('close',()=>v.pause())}
 render();ro.observe(app);
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
