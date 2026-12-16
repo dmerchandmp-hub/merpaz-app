@@ -1,0 +1,32 @@
+{
+ "name": "Seguimiento de contratos EMOV EP",
+ "short_name": "Contratos EMOV",
+ "description": "Administración y control de contratos públicos según la LOSNCP: ficha, TDR, habilitantes, pagos, garantías, multas, recepción y tablero.",
+ "lang": "es",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#eef1f5",
+ "theme_color": "#1B6DB0",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

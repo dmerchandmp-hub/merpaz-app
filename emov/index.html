@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1B6DB0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Seguimiento de contratos EMOV EP</title>
+<meta name="claude:search" content="Herramienta para administrar contratos públicos de una empresa pública municipal de movilidad, desde la fase preparatoria hasta la liquidación: ficha del contrato, términos de referencia con entregables, documentación habilitante por etapa, pagos, garantías, modificaciones, multas, novedades y recepción. Valida cada etapa con controles de la LOSNCP reformada, su Reglamento General y la Ley Orgánica de Empresas Públicas; incluye tablero con curva S, Gantt y alertas, guarda como archivo, imprime y exporta a Excel.">
+<style>
+/* VOICE work tool for the contract administrator: the expediente del contrato that checks itself against the law
+   IDEA the physical contract file (carpeta del expediente) with its checklist of habilitantes, turned into tabs
+   PICTURE the S-curve and the alert list on the tablero; the habilitantes checklist with article numbers
+   COLOUR EMOV palette from the logo: celeste #4DA3E0, azul profundo #1B6DB0, amarillo #F4C20D, rojo #E03C31
+   TYPE Cambria for the sheets, Arial for tool chrome and charts
+   LAYOUT blue bar with logo and actions, stage line, tabs, one sheet per tab; validation in a side drawer */
+:root{color-scheme:light;--brand:#1B6DB0;--yel:#F4C20D;--red:#E03C31;--gray:#595959;--bg:#eef1f5;--ink:#1a1a1a;--rule:#9aa3ad;--grn:#2e8b3e;--sky:#c4e0f5;--mid:#4DA3E0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:120px}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(2vw,14px);position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;border-bottom:3px solid var(--mid)}
+.blogo{width:120px;height:56px;border-radius:6px;background:#4DA3E0 no-repeat center/cover;border:2px solid #fff;flex:none;cursor:pointer}
+.bar h1{font-size:19px;font-weight:700;margin:0 auto 0 4px;line-height:1.15}
+.bar h1 small{display:block;font-size:13px;font-weight:400;opacity:.9}
+.btn{min-height:40px;padding:6px 14px;border-radius:6px;border:1.5px solid var(--brand);background:#fff;color:var(--brand);cursor:pointer;font-weight:700;font-size:14px}
+.bar .btn{border-color:#fff;background:transparent;color:#fff}.bar .btn:hover{background:rgba(255,255,255,.15)}
+.bar .btn.pri{background:var(--yel);border-color:var(--yel);color:#1a1a1a}.bar .btn.val{background:#fff;color:var(--brand)}
+.btn.red{border-color:var(--red);color:var(--red)}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.line{padding:16px max(2vw,14px) 4px;overflow-x:auto}
+.line ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(6,minmax(105px,1fr));position:relative;max-width:1200px}
+.line ol::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:3px;border-radius:3px;background:var(--sky)}
+.line li{position:relative;text-align:center;font-size:13px;color:var(--gray);padding:0 4px}
+.line li b{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 6px;border-radius:50%;border:4px solid var(--brand);background:#fff;font-size:14px;color:var(--ink)}
+.line li.done b{background:var(--brand);color:#fff}
+.line li.now b{border-color:var(--mid);border-width:6px;width:44px;height:44px;margin-top:-3px}
+.line li.now{color:var(--ink);font-weight:700}
+.note{max-width:1400px;margin:8px auto 0;padding:8px 14px;border-left:5px solid var(--yel);background:#fff;font-size:14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;max-width:calc(1400px + 4vw);margin:10px auto 0;padding:0 max(2vw,14px)}
+.nav a{flex:none;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid #cfd6de;color:var(--brand);font-weight:700;font-size:13px;text-decoration:none}
+.nav a:hover{background:#e6f0fa}.nav a.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.nav a i{font-style:normal;display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;text-align:center}
+@media screen{.sec.off{display:none}}
+.page{padding:4px max(2vw,14px) 70px}
+.sec{max-width:1400px;margin:14px auto 0;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);padding:16px 18px}
+.sec>h2{margin:0 0 10px;font-size:18px;color:var(--brand);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec>h2 small{font-size:13px;color:var(--gray);font-weight:400}
+.sec h3{font-size:14px;margin:16px 0 6px}
+.wrap{overflow-x:auto}
+.t{border-collapse:collapse;width:100%;font-family:Cambria,"Times New Roman",Georgia,serif;font-size:14px}
+.t td,.t th{border:1px solid #000;padding:3px 5px;vertical-align:middle}
+.t th{background:#e6eef7;font-size:12px;text-transform:uppercase;text-align:center;font-family:Arial,sans-serif;line-height:1.2}
+.t .num{text-align:right;white-space:nowrap}.t .c{text-align:center}
+.t tfoot td{font-weight:700;background:#f3f5f8}
+.t .grp td{background:#d9d9d9;font-weight:700}
+.hdr .tt{background:var(--brand);color:#fff;font-weight:700;font-size:20px;text-align:center;padding:6px}
+.hdr .lb{font-weight:700;background:#f3f5f8;width:15%;font-size:13px}
+.hdr .lg{width:230px;border-top:0;border-right:0;border-bottom:0}
+.hdr .lg div{width:210px;height:110px;margin:auto;background:no-repeat center/contain}
+.art{font:12px Arial,sans-serif;color:var(--gray);white-space:nowrap}
+.cell{display:block;width:100%;border:0;background:transparent;resize:none;padding:2px;font:inherit;color:inherit;text-align:inherit;field-sizing:content;min-height:1.6em}
+select.cell{cursor:pointer}textarea.cell{overflow:hidden}
+.cell:hover:not(:disabled){background:#fffbe6}.cell:focus{background:#fff7cc;outline:2px solid var(--brand)}
+.cell:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+input.cell[type=number]{text-align:right}
+.bad,.cell.bad{background:#ffe3e0!important;outline:2px solid var(--red)}
+.ed{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.mini{border:1px solid var(--rule);background:#fff;border-radius:4px;font:700 12px Arial,sans-serif;padding:3px 7px;cursor:pointer;color:var(--brand);min-height:28px}
+.mini.x{color:var(--red)}
+.addrow td{border:1px dashed var(--rule)!important;background:#fafbfc}
+.hint{font-size:13px;color:var(--gray)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font:700 12px Arial,sans-serif;white-space:nowrap}
+.p-ok{background:#d8f3e3;color:#0a5a32}.p-w{background:#fff3bf;color:#6b5200}.p-e{background:#ffe3e0;color:#9b1a10}.p-n{background:#e8eef6;color:#33475b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:10px}
+.kpi{border-left:6px solid var(--brand);background:#f6f8fb;padding:10px 12px}
+.kpi b{display:block;font-size:clamp(22px,2.6vw,28px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--gray)}.kpi em{display:block;font-style:normal;font-size:13px;font-weight:700;margin-bottom:2px}
+.kpi.r{border-color:var(--red)}.kpi.y{border-color:var(--yel)}.kpi.g{border-color:var(--grn)}
+.head{font-size:clamp(20px,2.4vw,28px);line-height:1.15;margin:0 0 12px;text-wrap:balance}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:16px}
+.card h3{font-size:14px;margin:0 0 6px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--gray);margin-bottom:4px}
+.leg i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.fig svg{display:block;width:100%;height:auto}
+.hr{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7.5em;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.hr .v{text-align:right;white-space:nowrap;font-weight:700}
+.trk{position:relative;height:20px;background:#eef1f5}
+.trk i{position:absolute;left:0;top:0;bottom:0}
+.trk .pg{background:var(--sky);height:8px;top:0}.trk .rl{background:var(--brand);top:9px;height:11px}
+.trk .lim{left:auto;width:0;border-left:2px dashed var(--red);top:-3px;bottom:-3px}
+.seg{display:flex;height:20px;background:#eef1f5}.seg i{display:block;height:100%}
+.alerts{list-style:none;margin:0;padding:0}
+.alerts li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid #e3e6ea;font-size:14px;align-items:start}
+.gt{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);font-size:12px;border-top:1px solid #d5dbe2}
+.gt>div{border-bottom:1px solid #e3e7ec;min-height:26px;display:flex;align-items:center}
+.gt .gl{padding:2px 8px 2px 0;line-height:1.2}
+.gb{position:relative}
+.gb .gbr{position:absolute;top:7px;height:12px;background:#d6e6f5;border:1px solid var(--brand);overflow:hidden}
+.gb .gbr i{display:block;height:100%;background:var(--brand)}
+.gb .gbr.late{border-color:var(--red)}
+.vl{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--red)}
+.vl.f{border-left:2px dashed var(--brand)}
+.gm{position:relative;height:20px;font-size:11px;color:var(--gray)}.gm span{position:absolute;top:3px;transform:translateX(2px)}
+.fotos{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.fotos figure{margin:0;text-align:center}
+.foto{display:block;max-width:150px;max-height:110px;border:1px solid #ccc}
+.norm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.norm ul{margin:4px 0 0;padding-left:18px;font-size:14px}.norm li{margin:4px 0}
+.warnbox{border-left:5px solid var(--red);background:#fff5f4;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.side{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:#fff;z-index:30;box-shadow:-6px 0 24px rgba(0,0,0,.2);padding:16px;overflow:auto;transform:translateX(105%);transition:transform .2s}
+.side.open{transform:none}
+.side h2{font-size:18px;margin:0 0 2px;color:var(--brand)}
+.score{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.score span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.s-err{background:#ffe3e0}.s-warn{background:#fff3bf}.s-ok{background:#d8f3e3}
+.ck{list-style:none;margin:0 0 10px;padding:0}
+.ck li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid #e3e6ea;font-size:14px}
+.ck li i{width:11px;height:11px;border-radius:50%;margin-top:5px;background:var(--grn)}
+.ck li.err i{background:var(--red)}.ck li.warn i{background:var(--yel)}.ck li.pend i{background:#ccd}.ck li.pend{color:#888}
+.ck a{color:var(--brand);cursor:pointer;text-decoration:underline;font-weight:700}
+.ck small{display:block;color:var(--gray);font-size:12px}
+.ck input{width:100%;min-height:34px;font-size:14px;margin-top:4px;border:1px solid var(--rule);border-radius:4px;padding:4px}
+.side h3{font-size:13px;margin:10px 0 2px;color:var(--gray)}
+.gate{border-top:2px solid var(--brand);padding-top:10px;display:grid;gap:8px}
+.gate input{min-height:42px;border:1px solid var(--rule);border-radius:6px;padding:6px;font-size:16px}
+.log{font-size:13px;color:var(--gray);padding-left:18px}.close{float:right}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:40;max-width:90vw;display:none}
+dialog{border:0;border-radius:10px;max-width:min(720px,94vw);width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog textarea{width:100%;min-height:200px;font:13px ui-monospace,monospace;border:1px solid var(--rule);border-radius:6px;padding:6px}
+@media screen and (min-width:1700px){body{padding-right:420px}.side{transform:none;box-shadow:-1px 0 0 #d0d5db;width:420px;z-index:10}.side .close{display:none}}
+@media (max-width:600px){.hr{grid-template-columns:minmax(0,1fr) 6.5em}.hr .trk{grid-column:1/-1;order:3}.gt{grid-template-columns:minmax(0,9em) minmax(0,1fr)}}
+@page{size:A4 landscape;margin:10mm}
+@media print{body{background:#fff;padding:0!important}.bar,.line,.note,.nav,.side,.msg,dialog,.ed,.addrow,.noprint{display:none!important}.page{padding:0}.sec{box-shadow:none;padding:0;margin:0 0 6mm;max-width:none}.card,.kpi,.t tr{break-inside:avoid}.wrap{overflow:visible}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cell::placeholder{color:transparent}select.cell{appearance:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+<div class="blogo" id="logoA" role="img" aria-label="EMOV EP" title="Clic para cambiar el logo"></div>
+<h1>Seguimiento de contratos públicos<small>EMOV EP · Empresa Pública Municipal de Movilidad, Tránsito y Transporte de Cuenca</small></h1>
+<button class="btn" id="bNew">Nuevo</button>
+<button class="btn" id="bOpen">Abrir</button>
+<button class="btn pri" id="bSave">Guardar archivo</button>
+<button class="btn" id="bPrint">Reporte / PDF</button>
+<button class="btn" id="bXls">Exportar a Excel</button>
+<button class="btn val" id="bVal">Validación</button>
+<input type="file" id="fIn" accept=".json,application/json" hidden>
+<input type="file" id="fImg" accept="image/*" multiple hidden>
+<input type="file" id="fLogo" accept="image/*" hidden>
+</div>
+<nav class="line" aria-label="Etapa"><ol id="line"></ol></nav>
+<p class="note" id="note"></p>
+<nav class="nav" aria-label="Secciones" id="nav"></nav>
+<div class="page" id="app"></div>
+<aside class="side" id="side" aria-live="polite"></aside>
+<div class="msg" id="msg" role="status"></div>
+<dialog id="dlg"><form method="dialog"><h2 id="dT" style="margin-top:0;color:#1B6DB0">Datos</h2><p id="dP" class="hint"></p><p><button type="button" class="btn" id="pick">Elegir archivo…</button></p><textarea id="dX"></textarea><p style="display:flex;gap:8px;margin-bottom:0"><button class="btn" style="background:#1B6DB0;color:#fff" value="ok">Aceptar</button><button class="btn" value="no">Cerrar</button></p></form></dialog>
+<script>
+{
+const LOGO0='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAFeAlgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDsKKKK/ez+egooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKQE5PpS5zQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRSBgaWgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKM4ooCb2AHJNACZGcVLHazzj9zC8p9EGa734ffB3VvF9zHJLbsLFv4xmvpTwZ8D9G8MxxsFMkmASJBnmvncdnWHwfur3pH0OAyXEY20rWj3Z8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eTXd097cSTSHLuxY/jUNFFeokoqyPMbbd2JjnNT2V3Lp0wlgcq4ORzUNFJpSVmCbi7o9F8OfHjxPojJF9pH2YdjXo+n/ALUEUaILt3LY521850hQHqK8itlGDru7hb0PXoZtjMOrRnp5n1IP2p9FxyZfyrL1X9qCCUf6C7j6182tGMcClCDHTFciyDBp3szref46StzHqXiP9oLxJqoaOC4CxH88V5zqWp3GrTma4ctIeTzVQDApa9ihhKGGX7qNjxq+LrYl3qybDpRRRXYcoUUUUAFOicxTRyA4KMGH4U2ik0mrME7HrVh+0N4g0+0ht45wFjUKPoKsj9pHxH/z8ivHKM15DynByd3A9VZrjIrlVRnsL/tJ+Ihx9oFeZeIPEFz4j1CW7uX3u7biayzzRXRh8Bh8NLmpRszCvjsRiYqNWbaCiiivQOEKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==';
+const ETAPAS=['Preparatoria','Precontractual','Suscripción y arranque','Ejecución','Recepción','Liquidación y cierre'];
+const PUEDE={1:'datos del contrato, términos de referencia, entregables y habilitantes de la fase preparatoria',2:'código del proceso, contratista, monto adjudicado y habilitantes precontractuales',3:'suscripción, plazo, anticipo, administrador, garantías y habilitantes de arranque',4:'avance de entregables, planillas y pagos, modificaciones, multas, garantías y novedades',5:'actas de recepción, última planilla, garantía técnica, novedades y habilitantes de recepción',6:'liquidación y habilitantes de cierre; lo demás queda cerrado'};
+const CAN={ficha:[1,2,3],pre:[1],adj:[2],sus:[3],tdr:[1],av:[4],pag:[4,5],gar:[2,3,4,5],mod:[4],mul:[4,5],nov:[3,4,5],rec:[5],liq:[6],par:[1,2,3,4,5]};
+const TABS=[['s-tab','Tablero'],['s-fic','Contrato'],['s-tdr','TDR y entregables'],['s-doc','Habilitantes e hitos'],['s-pag','Planillas y pagos'],['s-gar','Garantías'],['s-mod','Modificaciones y multas'],['s-nov','Novedades'],['s-rec','Recepción y liquidación'],['s-nor','Base normativa']];
+const TIPOS_C=[['B','Bienes'],['S','Servicios'],['O','Obras'],['C','Consultoría']];
+const PROCS=[['CAT','Catálogo electrónico'],['IC','Ínfima cuantía'],['SIE','Subasta inversa electrónica'],['LIC','Licitación'],['CP','Concurso público (consultoría)'],['FI','Feria inclusiva'],['RE','Régimen especial'],['GEN','Régimen especial: giro específico del negocio'],['EMG','Emergencia'],['INM','Arrendamiento o adquisición de inmuebles']];
+const UNIDADES=['Gerencia General','Dirección de Tránsito','Dirección de Transporte','Dirección de Gestión de la Movilidad','Centro de Revisión Técnica Vehicular','Estacionamiento rotativo tarifado','Dirección Administrativa','Dirección Financiera','Dirección de Tecnologías de la Información','Talento Humano','Asesoría Jurídica','Planificación'];
+const NTIPOS=['Técnica','Seguridad y salud','Seguridad vial','Afectación a la movilidad','Ambiental','Calidad','Administrativa'],SEV=['Alta','Media','Baja'],ESTN=['Abierta','En proceso','Cerrada'],GART=['Fiel cumplimiento','Buen uso del anticipo','Técnica'];
+const MODT=['Contrato complementario','Diferencia en cantidades','Orden de trabajo','Ampliación de plazo','Suspensión'],PEST=['Presentada','Aprobada','Pagada','Observada'],MEST=['Notificada','Descontada','Impugnada','Anulada'];
+const PAR0={pie:46255572824.33,umbral:10000,coefFC:0.000002,fc:5,antMin:30,antMax:50,defDias:180,alertaGar:30,tasaMulta:1,presunta:10};
+/* [etapa, clave, documento, base legal, aplica(D)] */
+const ni=d=>!['IC','EMG','INM'].includes(d.c.proc), noIC=d=>d.c.proc!=='IC', obra=d=>d.c.tipo==='O';
+const DOCS=[
+[1,'pac','Inclusión en el Plan Anual de Contratación (PAC)','LOSNCP art. 22',ni],
+[1,'nec','Informe o estudio de necesidad de la unidad requirente','RGLOSNCP, fase preparatoria',()=>1],
+[1,'tdr','Términos de referencia o especificaciones técnicas aprobados','LOSNCP art. 23',()=>1],
+[1,'est','Estudios y diseños completos, definitivos y actualizados','LOSNCP art. 23',obra],
+[1,'mer','Estudio de mercado y presupuesto referencial','LOSNCP art. 23',()=>1],
+[1,'cat','Verificación previa en el Catálogo Electrónico','LOSNCP art. 46',d=>['B','S'].includes(d.c.tipo)&&d.c.proc!=='CAT'],
+[1,'cer','Certificación presupuestaria emitida','LOSNCP art. 24',()=>1],
+[1,'gen','Determinación del giro específico del negocio por el SERCOP','LOSNCP art. 38 · LOEP art. 34',d=>d.c.proc==='GEN'],
+[1,'emg','Resolución motivada de declaratoria de emergencia','LOSNCP, régimen de emergencia',d=>d.c.proc==='EMG'],
+[1,'res','Resolución de inicio y aprobación del pliego','RGLOSNCP',ni],
+[2,'pub','Convocatoria publicada en el Portal de Compras Públicas','LOSNCP · RGLOSNCP art. 22',noIC],
+[2,'pyr','Preguntas, respuestas y aclaraciones','RGLOSNCP',ni],
+[2,'ape','Acta de apertura y calificación de ofertas','RGLOSNCP',ni],
+[2,'inf','Informe de la comisión técnica o del responsable','RGLOSNCP',ni],
+[2,'adj','Resolución de adjudicación','RGLOSNCP',ni],
+[2,'prf','Proformas comparadas y orden de compra o factura','LOSNCP art. 50',d=>d.c.proc==='IC'],
+[2,'rup','RUP habilitado y sin inhabilidades del contratista','LOSNCP, régimen de inhabilidades',()=>1],
+[3,'gar','Garantías presentadas y verificadas con el emisor','LOSNCP arts. 85-86',d=>(+d.c.monto>0&&+d.c.monto>=d.par.pie*d.par.coefFC)||+d.c.antic>0],
+[3,'ctr','Contrato suscrito','RGLOSNCP',noIC],
+[3,'pctr','Contrato y garantías publicados en el Portal','RGLOSNCP art. 22',noIC],
+[3,'dadm','Designación del administrador del contrato','LOSNCP art. 81',()=>1],
+[3,'dfis','Designación del fiscalizador','LOSNCP art. 81',obra],
+[3,'ant','Notificación de disponibilidad y pago del anticipo','LOSNCP art. 82 num. 3',d=>+d.c.antic>0],
+[3,'ini','Orden o acta de inicio','Contrato',()=>1],
+[4,'lib','Libro de obra o bitácora al día','Contrato · normas de control interno',obra],
+[4,'iadm','Informes periódicos del administrador del contrato','LOSNCP art. 81',noIC],
+[4,'mulp','Multas notificadas al contratista y publicadas','RGLOSNCP art. 22',d=>d.mul.length>0],
+[4,'modp','Modificaciones, suspensiones y prórrogas publicadas','RGLOSNCP art. 22',d=>d.mods.length>0],
+[5,'irp','Informe previo a la recepción','RGLOSNCP art. 22',()=>1],
+[5,'tni','Técnico que no intervino en la ejecución designado para la recepción','RGLOSNCP',noIC],
+[5,'arp','Acta de entrega-recepción provisional o única','LOSNCP arts. 57 y 93',()=>1],
+[5,'gtec','Garantía técnica del fabricante o distribuidor','LOSNCP art. 87',d=>d.c.equipos],
+[5,'ard','Acta de entrega-recepción definitiva','LOSNCP art. 93',obra],
+[6,'liq','Liquidación económica del contrato (en el acta definitiva)','LOSNCP arts. 94-95',noIC],
+[6,'dev','Devolución o liberación de garantías','LOSNCP arts. 85-87',d=>d.gar.length>0],
+[6,'pcie','Actas y liquidación publicadas en el Portal','RGLOSNCP art. 22',noIC],
+[6,'cie','Informe de cierre y lecciones aprendidas','Gestión interna',()=>1]];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const KEY='seguimiento-contratos-emov-borrador',DAY=864e5;
+let uid=Date.now()%1e6;const nid=()=>'e'+(uid++).toString(36);
+const E=(desc='',crit='',und='',cant='',pu='',ini='',fin='',av=0)=>({id:nid(),desc,crit,und,cant,pu,ini,fin,av});
+const C0=()=>({objeto:'',unidad:'',tipo:'',proc:'',codigo:'',cpc:'',partida:'',certNum:'',certMonto:'',pref:'',monto:'',iva:15,contratista:'',ruc:'',admin:'',fisc:'',tni:'',firma:'',inicioDesde:'Suscripción',inicio:'',plazo:'',antic:'',fechaAnt:'',formaPago:'',acumCPC:'',equipos:false});
+const blank=()=>({formato:'seguimiento-contrato-emov',v:1,etapa:1,c:C0(),tdr:{alcance:'',lugar:''},ent:[E()],pagos:[],gar:[],mods:[],mul:[],nov:[],rec:{sol:'',prov:'',def:'',liq:'',saldo:'',obs:''},docs:{},just:{},log:[],par:{...PAR0}});
+const ejemplo=()=>{const d=blank();d.etapa=4;
+d.c=Object.assign(C0(),{objeto:'Adquisición, instalación y puesta en marcha de controladores semafóricos adaptativos para 24 intersecciones del Centro Histórico',unidad:'Dirección de Tránsito',tipo:'B',proc:'SIE',codigo:'SIE-EMOV-2026-012',cpc:'482200011',partida:'84.01.04',certNum:'CP-2026-0457',certMonto:572700,pref:498000,monto:452300,iva:15,contratista:'Semaforización Andina S.A.',ruc:'0190000000001',admin:'Especialista de Semaforización',fisc:'',tni:'',firma:'2026-08-10',inicioDesde:'Pago del anticipo',inicio:'2026-08-17',plazo:150,antic:30,fechaAnt:'2026-08-17',formaPago:'30 % de anticipo; saldo contra entregables aprobados por el administrador',equipos:true});
+d.tdr={alcance:'Suministro de controladores adaptativos y cabezales LED, instalación en 24 intersecciones, integración al centro de control de tránsito, pruebas de sincronización y capacitación.',lugar:'Centro Histórico de Cuenca y centro de control de tránsito'};
+d.ent=[E('Suministro de 24 controladores semafóricos adaptativos','Protocolo de pruebas en fábrica y certificado de homologación','u',24,9800,'2026-08-17','2026-10-30',100),E('Suministro de 96 cabezales LED vehiculares y peatonales','Inspección de recepción en bodega','u',96,620,'2026-08-17','2026-10-15',100),
+E('Instalación y conexionado en intersecciones','Acta de instalación por intersección firmada por el administrador','u',24,2900,'2026-10-19','2026-12-11',70),E('Integración al centro de control de tránsito','Informe de integración y pruebas de comunicación','gl',1,58000,'2026-11-16','2026-12-31',35),
+E('Pruebas de funcionamiento y sincronización de ondas verdes','Informe de pruebas aprobado','gl',1,18500,'2026-12-21','2027-01-08',0),E('Capacitación al personal de tránsito y manuales','Registro de asistencia y manuales entregados','gl',1,11480,'2026-12-28','2027-01-13',0)];
+const p=(fecha,periodo,valor,fis,est,obs)=>({id:nid(),fecha,periodo,valor,fis,est,obs,fotos:[]});
+d.pagos=[p('2026-11-04','Entregables 1 y 2 (parcial)',186000,48,'Pagada','Controladores y cabezales recibidos en bodega'),p('2026-12-04','Entregables 1, 2 y avance de 3',88500,66,'Aprobada','Instalación en 17 de 24 intersecciones')];
+d.gar=[{id:nid(),tipo:'Fiel cumplimiento',pol:'FC-2026-7781',aseg:'Aseguradora del Austro',monto:22615,vence:'2027-04-30'},{id:nid(),tipo:'Buen uso del anticipo',pol:'BA-2026-7782',aseg:'Aseguradora del Austro',monto:135690,vence:'2027-01-05'}];
+d.mods=[{id:nid(),tipo:'Ampliación de plazo',fecha:'2026-11-10',valor:'',dias:10,ref:'Lluvias que impidieron obra civil menor en 5 intersecciones; informe del administrador',cge:false}];
+d.mul=[{id:nid(),fecha:'2026-11-20',causa:'Retraso en la instalación de 3 intersecciones según cronograma',dias:4,base:8700,tasa:1,est:'Descontada'}];
+const n=(fecha,tipo,desc,sev,resp,est,cierre='')=>({id:nid(),fecha,tipo,desc,sev,resp,est,cierre});
+d.nov=[n('2026-12-09','Técnica','Dos controladores llegaron sin certificado de homologación del fabricante','Media','Contratista','Abierta'),n('2026-11-26','Afectación a la movilidad','Cierre de carril fuera del horario aprobado en una avenida principal','Media','Administrador del contrato','En proceso'),n('2026-10-22','Seguridad vial','Trabajo en intersección sin señalización temporal','Alta','Contratista','Cerrada','2026-10-22')];
+const ok=(f,r)=>({ok:true,fecha:f,ref:r});
+d.docs={pac:ok('2026-01-14','PAC 2026, línea 112'),nec:ok('2026-04-02','Informe de necesidad DT-2026-031'),tdr:ok('2026-04-20','Especificaciones aprobadas'),mer:ok('2026-04-28','Estudio de mercado'),cat:ok('2026-04-29','Captura de búsqueda en catálogo'),cer:ok('2026-05-05','CP-2026-0457'),res:ok('2026-05-12','Resolución de inicio'),
+pub:ok('2026-05-14','Convocatoria publicada'),pyr:ok('2026-05-20','Acta de preguntas'),ape:ok('2026-06-03','Acta de apertura'),inf:ok('2026-06-20','Informe de la comisión'),adj:ok('2026-07-08','Resolución de adjudicación'),rup:ok('2026-07-08','RUP habilitado'),
+gar:ok('2026-08-05','Verificación con la aseguradora'),ctr:ok('2026-08-10','Contrato suscrito'),pctr:ok('2026-08-11','Publicado en el Portal'),dadm:ok('2026-08-10','Memorando de designación'),ant:ok('2026-08-17','Comprobante de pago'),ini:ok('2026-08-17','Acta de inicio'),iadm:ok('2026-12-04','Informe mensual n.º 4'),mulp:ok('2026-11-21','Oficio de notificación de multa'),modp:ok('2026-11-11','Resolución de prórroga publicada')};
+d.log=[{a:'Pasó a Precontractual',n:'Unidad requirente',f:'2026-05-12 10:00'},{a:'Pasó a Suscripción y arranque',n:'Responsable de contratación',f:'2026-07-08 16:30'},{a:'Pasó a Ejecución',n:'Administrador del contrato',f:'2026-08-17 09:00'}];return d};
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const norm=d=>{d.c=Object.assign(C0(),d.c||{});d.tdr=Object.assign({alcance:'',lugar:''},d.tdr||{});d.rec=Object.assign({sol:'',prov:'',def:'',liq:'',saldo:'',obs:''},d.rec||{});d.par=Object.assign({...PAR0},d.par||{});['ent','pagos','gar','mods','mul','nov','log'].forEach(k=>d[k]=d[k]||[]);d.docs=d.docs||{};d.just=d.just||{};d.pagos.forEach(p=>p.fotos=p.fotos||[]);return d};
+if(!D||D.formato!=='seguimiento-contrato-emov'){D=ejemplo();D._ej=true}norm(D);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('El navegador no pudo guardar el borrador (¿fotos muy pesadas?). Use "Guardar archivo".')}};
+const toast=t=>{const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',4500)};
+const z=n=>String(n).padStart(2,'0');
+const pd=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fd=d=>d?d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()):'';
+const fl=d=>d?z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear():'—';
+const add=(d,n)=>d?new Date(d.getFullYear(),d.getMonth(),d.getDate()+n):null;
+const hoy=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const now=()=>{const t=new Date();return fd(t)+' '+z(t.getHours())+':'+z(t.getMinutes())};
+const dd=(a,b)=>Math.round((b-a)/DAY);
+const n1=v=>(+v||0).toLocaleString('es-EC',{minimumFractionDigits:1,maximumFractionDigits:1});
+const n2=v=>(+v||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd=v=>'$ '+n2(v);
+const lab=(arr,k)=>(arr.find(a=>a[0]===k)||['',''])[1];
+const can=s=>(CAN[s]||[]).includes(D.etapa);
+const dis=s=>can(s)?'':' disabled';
+const inp=(k,v,s,o={})=>'<input class="cell'+(o.c?' '+o.c:'')+'"'+(o.t?' type="'+o.t+'"':'')+(o.t==='number'?' step="any" min="0"':'')+(o.i?' id="'+o.i+'"':'')+(o.l?' list="'+o.l+'"':'')+' data-k="'+k+'" value="'+esc(v)+'"'+dis(s)+(o.ph&&can(s)?' placeholder="'+esc(o.ph)+'"':'')+'>';
+const txt=(k,v,s,ph,i)=>'<textarea rows="1" class="cell"'+(i?' id="'+i+'"':'')+' data-k="'+k+'"'+dis(s)+(ph&&can(s)?' placeholder="'+esc(ph)+'"':'')+'>'+esc(v)+'</textarea>';
+const sel=(k,arr,v,s,ph,i)=>'<select class="cell"'+(i?' id="'+i+'"':'')+' data-k="'+k+'"'+dis(s)+'><option value="">'+esc(ph||'—')+'</option>'+arr.map(a=>{const[val,l]=Array.isArray(a)?a:[a,a];return '<option value="'+esc(val)+'"'+(val===v?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>';
+const chk=(k,v,s,i)=>'<input type="checkbox" style="width:20px;height:20px"'+(i?' id="'+i+'"':'')+' data-k="'+k+'"'+(v?' checked':'')+dis(s)+'>';
+const val=a=>(+a.cant||0)*(+a.pu||0);
+const extra=()=>D.mods.filter(m=>m.tipo==='Ampliación de plazo'||m.tipo==='Suspensión').reduce((t,m)=>t+(+m.dias||0),0);
+const fin=()=>{const s=pd(D.c.inicio),p=+D.c.plazo;return s&&p?add(s,p+extra()-1):null};
+const frac=(a,t)=>{const i=pd(a.ini),e=pd(a.fin);if(!i||!e)return 0;const F=+e+DAY;return t<=+i?0:t>=F?1:(t-i)/(F-i)};
+const prog=t=>{const tot=D.ent.reduce((s,a)=>s+val(a),0);return tot?D.ent.reduce((s,a)=>s+val(a)*frac(a,+t),0)/tot*100:0};
+const multa=m=>(+m.dias||0)*(+m.base||0)*(+m.tasa||0)/1000;
+function calc(){const c=D.c,P=D.par,tot=D.ent.reduce((s,a)=>s+val(a),0),f=fin(),s=pd(c.inicio),h=hoy(),monto=+c.monto||0;
+const real=tot?D.ent.reduce((t,a)=>t+val(a)*(+a.av||0)/100,0)/tot*100:0,ref=f&&h>f?f:h,pr=prog(ref),spi=pr>0?real/pr:1;
+const dTot=s&&f?dd(s,f)+1:0,dUs=s?Math.max(0,Math.min(dTot,dd(s,h)+1)):0;
+const planillado=D.pagos.filter(p=>p.est!=='Observada').reduce((t,p)=>t+(+p.valor||0),0),pagado=D.pagos.filter(p=>p.est==='Pagada').reduce((t,p)=>t+(+p.valor||0),0);
+const antic=monto*(+c.antic||0)/100,amort=Math.min(antic,planillado*(+c.antic||0)/100);
+const umbralFC=P.pie*P.coefFC,reqFC=monto>=umbralFC&&monto>0,baja=+c.pref>0&&monto>0&&(c.pref-monto)/c.pref>=0.10&&['O','S'].includes(c.tipo);
+const fcReq=reqFC?monto*P.fc/100+(baja?(c.pref-monto)*0.2:0):0,fcReg=D.gar.filter(g=>g.tipo==='Fiel cumplimiento').reduce((t,g)=>t+(+g.monto||0),0),antReg=D.gar.filter(g=>g.tipo==='Buen uso del anticipo').reduce((t,g)=>t+(+g.monto||0),0);
+const mult=D.mul.filter(m=>m.est!=='Anulada').reduce((t,m)=>t+multa(m),0),fcBase=fcReg||fcReq||monto*P.fc/100;
+const sm=t=>D.mods.filter(m=>m.tipo===t).reduce((a,m)=>a+(+m.valor||0),0),comp=sm('Contrato complementario'),dif=sm('Diferencia en cantidades'),ot=sm('Orden de trabajo'),cge=D.mods.some(m=>m.cge);
+const pc=v=>monto?v/monto*100:0;
+const abiertas=D.nov.filter(n=>n.est!=='Cerrada'),altas=abiertas.filter(n=>n.sev==='Alta').length;
+const gv=D.gar.filter(g=>pd(g.vence)).map(g=>({g,d:dd(h,pd(g.vence))})).sort((a,b)=>a.d-b.d)[0];
+const ap=DOCS.filter(x=>x[4](D)),dOk=ap.filter(x=>D.docs[x[1]]&&D.docs[x[1]].ok).length;
+return{tot,f,s,h,monto,real,pr,spi,dTot,dUs,planillado,pagado,antic,amort,saldo:antic-amort,umbralFC,reqFC,baja,fcReq,fcReg,antReg,mult,fcBase,comp,dif,ot,cge,pcComp:pc(comp),pcDif:pc(dif),pcOt:pc(ot),pcMod:pc(comp+dif+ot),abiertas:abiertas.length,altas,gv,ap,dOk,finPct:monto?planillado/monto*100:0,conIVA:monto*(1+(+c.iva||0)/100),prefIVA:(+c.pref||0)*(1+(+c.iva||0)/100)}}
+function limites(){const t=D.c.tipo,cge=D.mods.some(m=>m.cge)&&['O','C'].includes(t);
+return{comp:t==='B'?0:t==='C'?15:8,total:t==='O'?(cge?35:15):(t==='C'&&cge?35:null),dif:t==='O'?5:null,ot:t==='O'?2:null,cge}}
+function procCheck(){const c=D.c,m=+c.monto||+c.pref||0,U=D.par.umbral,t=c.tipo,p=c.proc;if(!t||!p||!m)return null;
+if(p==='IC')return m<=U?'':'La ínfima cuantía solo procede hasta '+usd(U)+' (art. 50)';
+if(p==='SIE')return !['B','S'].includes(t)?'La subasta inversa es para bienes y servicios (art. 47)':m>U?'':'Por '+usd(m)+' corresponde ínfima cuantía (art. 50)';
+if(p==='LIC')return t==='C'?'La consultoría no se contrata por licitación (art. 48)':m>U?'':'Por '+usd(m)+' corresponde ínfima cuantía (art. 50)';
+if(p==='CP')return t!=='C'?'El concurso público es para consultoría (art. 42)':m>U?'':'Consultoría hasta '+usd(U)+' va por ínfima cuantía (art. 42)';
+if(p==='FI')return ['B','S'].includes(t)?'':'La feria inclusiva aplica a bienes y servicios';
+return ''}
+
+function nav(){const R=rules(),cur=D.etapa,cnt={};R.filter(r=>r.s<=cur&&st(r)==='err'&&r.tab).forEach(r=>cnt[r.tab]=(cnt[r.tab]||0)+1);
+document.getElementById('nav').innerHTML=TABS.map(([id,l])=>'<a href="#'+id+'"'+(id===TAB?' class="on" aria-current="page"':'')+'>'+esc(l)+(cnt[id]?'<i title="Pendientes por corregir">'+cnt[id]+'</i>':'')+'</a>').join('')}
+
+function ficha(){const c=D.c;let h='<section class="sec" id="s-fic"><div class="wrap"><table class="t hdr" style="min-width:900px"><colgroup><col><col><col><col><col style="width:230px"></colgroup>';
+h+='<tr><td class="tt" colspan="4">FICHA DEL CONTRATO</td><td class="lg" rowspan="7"><div class="logoB" role="img" aria-label="EMOV EP"></div></td></tr>';
+h+='<tr><td class="lb">Objeto de contratación</td><td colspan="3">'+txt('c.objeto',c.objeto,'ficha','Objeto tal como consta en el pliego o la orden de compra','f-objeto')+'</td></tr>';
+h+='<tr><td class="lb">Unidad requirente</td><td>'+inp('c.unidad',c.unidad,'pre',{ph:'Dirección o área',i:'f-unidad',l:'unid'})+'</td><td class="lb">Tipo de contratación</td><td>'+sel('c.tipo',TIPOS_C,c.tipo,'pre','Seleccione','f-tipo')+'</td></tr>';
+h+='<tr><td class="lb">Procedimiento</td><td>'+sel('c.proc',PROCS,c.proc,'pre','Seleccione','f-proc')+'</td><td class="lb">Código del proceso</td><td>'+inp('c.codigo',c.codigo,'adj',{ph:'Código en el Portal',i:'f-codigo'})+'</td></tr>';
+h+='<tr><td class="lb">CPC</td><td>'+inp('c.cpc',c.cpc,'pre',{ph:'Código CPC'})+'</td><td class="lb">Partida presupuestaria</td><td>'+inp('c.partida',c.partida,'pre',{ph:'Partida'})+'</td></tr>';
+h+='<tr><td class="lb">Certificación presupuestaria</td><td>'+inp('c.certNum',c.certNum,'pre',{ph:'Número',i:'f-cert'})+'</td><td class="lb">Monto certificado (USD, con IVA)</td><td>'+inp('c.certMonto',c.certMonto,'pre',{t:'number',ph:'0,00',i:'f-certM'})+'</td></tr>';
+h+='<tr><td class="lb">Presupuesto referencial (sin IVA)</td><td>'+inp('c.pref',c.pref,'pre',{t:'number',ph:'0,00',i:'f-pref'})+'</td><td class="lb">IVA (%)</td><td>'+inp('c.iva',c.iva,'pre',{t:'number'})+'</td></tr>';
+h+='<tr><td class="lb">Contratista</td><td>'+inp('c.contratista',c.contratista,'adj',{ph:'Razón social',i:'f-contratista'})+'</td><td class="lb">RUC</td><td>'+inp('c.ruc',c.ruc,'adj',{ph:'13 dígitos',i:'f-ruc'})+'</td><td></td></tr>';
+h+='<tr><td class="lb">Monto adjudicado (sin IVA)</td><td>'+inp('c.monto',c.monto,'adj',{t:'number',ph:'0,00',i:'f-monto'})+'</td><td class="lb">Acumulado anual del mismo CPC</td><td>'+inp('c.acumCPC',c.acumCPC,'adj',{t:'number',ph:'Solo ínfima cuantía'})+'</td><td class="c hint" id="procMsg"></td></tr>';
+h+='<tr><td class="lb">Administrador del contrato</td><td>'+inp('c.admin',c.admin,'sus',{ph:'Nombre y cargo',i:'f-admin'})+'</td><td class="lb">Fiscalizador (obras)</td><td>'+inp('c.fisc',c.fisc,'sus',{ph:'Nombre y cargo',i:'f-fisc'})+'</td><td></td></tr>';
+h+='<tr><td class="lb">Suscripción</td><td>'+inp('c.firma',c.firma,'sus',{t:'date',i:'f-firma'})+'</td><td class="lb">El plazo corre desde</td><td>'+sel('c.inicioDesde',['Suscripción','Pago del anticipo','Orden de inicio','Otra condición del contrato'],c.inicioDesde,'sus','—')+'</td><td></td></tr>';
+h+='<tr><td class="lb">Inicio de plazo</td><td>'+inp('c.inicio',c.inicio,'sus',{t:'date',i:'f-inicio'})+'</td><td class="lb">Plazo (días)</td><td>'+inp('c.plazo',c.plazo,'sus',{t:'number',ph:'0',i:'f-plazo'})+'</td><td class="c" style="font-size:13px">Terminación con prórrogas<br><b id="finView" style="font-size:16px"></b></td></tr>';
+h+='<tr><td class="lb">Anticipo (%)</td><td>'+inp('c.antic',c.antic,'sus',{t:'number',ph:'0',i:'f-antic'})+'</td><td class="lb">Fecha de pago del anticipo</td><td>'+inp('c.fechaAnt',c.fechaAnt,'sus',{t:'date'})+'</td><td></td></tr>';
+h+='<tr><td class="lb">Forma de pago</td><td colspan="3">'+txt('c.formaPago',c.formaPago,'sus','Anticipo, planillas, entregables…')+'</td><td></td></tr>';
+h+='<tr><td class="lb">Incluye equipos o maquinaria</td><td>'+chk('c.equipos',c.equipos,'pre')+' <span class="hint">exige garantía técnica (art. 87)</span></td><td class="lb">Técnico no interviniente</td><td>'+inp('c.tni',c.tni,'rec',{ph:'Para la recepción'})+'</td><td></td></tr>';
+h+='</table></div><datalist id="unid">'+UNIDADES.map(u=>'<option>'+esc(u)+'</option>').join('')+'</datalist><div id="fichaChk" style="margin-top:10px"></div></section>';return h}
+
+function tablero(){return '<section class="sec" id="s-tab"><h2>Tablero del contrato <small id="tabFecha"></small></h2><p class="head" id="head"></p><div class="kpis" id="kpis"></div><div class="grid2"><div class="card"><h3>Alertas y próximos vencimientos</h3><ul class="alerts" id="fA"></ul></div><div class="card"><h3>Curva S: avance acumulado</h3><div class="leg"><span><i style="background:#c4e0f5;height:6px"></i>Programado</span><span><i style="background:#1B6DB0"></i>Real físico</span><span><i style="background:#F4C20D"></i>Financiero (planillado)</span><span><i style="background:#E03C31;width:3px;height:12px"></i>Hoy</span></div><div class="fig" id="fS"></div></div><div class="card"><h3>Avance por entregable</h3><div class="leg"><span><i style="background:#c4e0f5;height:6px"></i>Programado a hoy</span><span><i style="background:#1B6DB0"></i>Real</span></div><div id="fF"></div></div><div class="card"><h3>Ejecución económica y límites legales</h3><div class="leg"><span><i style="background:#E03C31;width:3px;height:12px"></i>Límite legal</span></div><div id="fM"></div></div><div class="card"><h3>Habilitantes por etapa</h3><div id="fD"></div></div><div class="card"><h3>Novedades por tipo y estado</h3><div class="leg"><span><i style="background:#E03C31"></i>Abierta</span><span><i style="background:#F4C20D"></i>En proceso</span><span><i style="background:#2e8b3e"></i>Cerrada</span></div><div id="fN"></div></div></div></section>'}
+
+function tdrs(){let h='<section class="sec" id="s-tdr"><h2>Términos de referencia y entregables <small>Cronograma valorado: el peso de cada entregable sale de su valor</small></h2><div class="wrap"><table class="t hdr" style="min-width:760px"><tr><td class="lb">Alcance</td><td>'+txt('tdr.alcance',D.tdr.alcance,'tdr','Alcance del TDR o de las especificaciones técnicas','f-alc')+'</td></tr><tr><td class="lb">Lugar de ejecución o entrega</td><td>'+inp('tdr.lugar',D.tdr.lugar,'tdr',{ph:'Lugar'})+'</td></tr></table></div>';
+h+='<div class="wrap" style="margin-top:12px"><table class="t" style="min-width:1240px"><thead><tr><th style="width:34px">#</th><th>Entregable, producto o rubro</th><th style="width:200px">Criterio de aceptación</th><th style="width:50px">Und.</th><th style="width:76px">Cantidad</th><th style="width:96px">P. unitario</th><th style="width:110px">Total</th><th style="width:58px">Peso %</th><th style="width:128px">Inicio</th><th style="width:128px">Fin</th><th style="width:66px">Prog. hoy %</th><th style="width:72px">Real %</th><th style="width:96px">Estado</th></tr></thead><tbody>';
+h+=D.ent.map((a,i)=>{const k='ent.'+i+'.';return '<tr id="a-'+a.id+'"><td class="c">'+(i+1)+(can('tdr')&&D.ent.length>1?'<div class="ed"><button class="mini x" data-a="delE" data-i="'+i+'" title="Quitar">×</button></div>':'')+'</td><td>'+txt(k+'desc',a.desc,'tdr','Descripción')+'</td><td>'+txt(k+'crit',a.crit,'tdr','Cómo se verifica')+'</td><td class="c">'+inp(k+'und',a.und,'tdr',{ph:'u'})+'</td><td>'+inp(k+'cant',a.cant,'tdr',{t:'number',ph:'0'})+'</td><td>'+inp(k+'pu',a.pu,'tdr',{t:'number',ph:'0,00'})+'</td><td class="num" data-c="tot-'+a.id+'"></td><td class="num" data-c="w-'+a.id+'"></td><td>'+inp(k+'ini',a.ini,'tdr',{t:'date'})+'</td><td>'+inp(k+'fin',a.fin,'tdr',{t:'date'})+'</td><td class="num" data-c="p-'+a.id+'"></td><td>'+inp(k+'av',a.av,'av',{t:'number'})+'</td><td class="c" data-c="e-'+a.id+'"></td></tr>'}).join('');
+if(can('tdr'))h+='<tr class="addrow"><td colspan="13"><button class="mini" data-a="addE">+ Entregable</button></td></tr>';
+h+='</tbody><tfoot><tr><td colspan="6" class="num">TOTAL</td><td class="num" id="eTot"></td><td class="num">100,0</td><td colspan="2" class="hint" id="eDif"></td><td class="num" id="ePr"></td><td class="num" id="eRe"></td><td></td></tr></tfoot></table></div><h3>Diagrama de Gantt <span class="hint" style="font-weight:400">· barra clara: plazo programado · relleno: avance real · línea roja: hoy · línea punteada: fin de plazo</span></h3><div id="gantt"></div></section>';return h}
+
+function docs(){let h='<section class="sec" id="s-doc"><h2>Documentación habilitante e hitos por etapa <small>Solo se marcan los de la etapa actual; los que no aplican al procedimiento se muestran atenuados</small></h2><div class="wrap"><table class="t" style="min-width:900px"><thead><tr><th style="width:46px">✓</th><th>Documento o hito</th><th style="width:170px">Base legal</th><th style="width:140px">Fecha</th><th style="width:240px">Referencia (memorando, resolución, enlace)</th></tr></thead><tbody>';
+ETAPAS.forEach((e,ei)=>{h+='<tr class="grp"><td colspan="5">'+(ei+1)+'. '+esc(e.toUpperCase())+'</td></tr>';DOCS.filter(x=>x[0]===ei+1).forEach(([s,k,n,b,f])=>{const d=D.docs[k]=D.docs[k]||{ok:false,fecha:'',ref:''},ap=f(D),ed=s===D.etapa&&ap,ds=ed?'':' disabled';
+h+='<tr id="d-'+k+'"'+(ap?'':' style="opacity:.45"')+'><td class="c"><input type="checkbox" style="width:20px;height:20px" data-k="docs.'+k+'.ok"'+(d.ok?' checked':'')+ds+' aria-label="'+esc(n)+'"></td><td>'+esc(n)+(ap?'':' <span class="hint">(no aplica)</span>')+'</td><td class="art">'+esc(b)+'</td><td><input class="cell" type="date" data-k="docs.'+k+'.fecha" value="'+esc(d.fecha)+'"'+ds+'></td><td><input class="cell" data-k="docs.'+k+'.ref" value="'+esc(d.ref)+'"'+ds+(ed?' placeholder="Referencia"':'')+'></td></tr>'})});
+return h+'</tbody></table></div></section>'}
+
+function pagos(){let h='<section class="sec" id="s-pag"><h2>Planillas y pagos <small>Cada planilla registra el avance físico certificado y descuenta la amortización del anticipo</small></h2><div class="wrap"><table class="t" style="min-width:1260px"><thead><tr><th style="width:34px">#</th><th style="width:130px">Fecha</th><th>Período o entregables</th><th style="width:76px">Avance físico %</th><th style="width:76px">Programado %</th><th style="width:118px">Valor planilla</th><th style="width:104px">Amortización anticipo</th><th style="width:96px">Multas del período</th><th style="width:110px">Neto a pagar</th><th style="width:112px">Estado</th><th style="width:170px">Observaciones</th><th style="width:150px">Fotos</th></tr></thead><tbody>';
+h+=D.pagos.map((p,i)=>{const k='pagos.'+i+'.',ed=can('pag');return '<tr><td class="c">'+(i+1)+(ed?'<div class="ed"><button class="mini x" data-a="delP" data-i="'+i+'">×</button></div>':'')+'</td><td>'+inp(k+'fecha',p.fecha,'pag',{t:'date'})+'</td><td>'+txt(k+'periodo',p.periodo,'pag','Período')+'</td><td>'+inp(k+'fis',p.fis,'pag',{t:'number'})+'</td><td class="num" data-c="pp-'+p.id+'"></td><td>'+inp(k+'valor',p.valor,'pag',{t:'number',ph:'0,00'})+'</td><td class="num" data-c="pa-'+p.id+'"></td><td class="num" data-c="pm-'+p.id+'"></td><td class="num" data-c="pn-'+p.id+'"></td><td>'+sel(k+'est',PEST,p.est,'pag','—')+'</td><td>'+txt(k+'obs',p.obs,'pag','Observaciones')+'</td><td>'+(p.fotos.length?'<div class="fotos">'+p.fotos.map((f,j)=>'<figure><img class="foto" alt="Evidencia planilla '+(i+1)+'" src="'+esc(f)+'">'+(ed?'<button class="mini x" data-a="delF" data-i="'+i+'" data-j="'+j+'">Quitar</button>':'')+'</figure>').join('')+'</div>':'')+(ed?'<div class="ed"><button class="mini" data-a="foto" data-i="'+i+'">+ Foto</button></div>':'')+'</td></tr>'}).join('')||'<tr><td colspan="12" class="hint c">Aún no hay planillas.</td></tr>';
+if(can('pag'))h+='<tr class="addrow"><td colspan="12"><button class="mini" data-a="addP">+ Planilla de hoy</button> <span class="hint">trae el avance físico calculado de los entregables</span></td></tr>';
+return h+'</tbody><tfoot><tr><td colspan="5" class="num">TOTALES</td><td class="num" id="pT"></td><td class="num" id="pA"></td><td class="num" id="pM"></td><td class="num" id="pN"></td><td colspan="3" id="pPct"></td></tr></tfoot></table></div></section>'}
+
+function garantias(){let h='<section class="sec" id="s-gar"><h2>Garantías <small>Alerta cuando faltan '+esc(D.par.alertaGar)+' días o menos para el vencimiento</small></h2><div id="garReq" class="hint" style="margin-bottom:8px"></div><div class="wrap"><table class="t" style="min-width:860px"><thead><tr><th style="width:190px">Tipo</th><th>Póliza n.º</th><th>Aseguradora o banco</th><th style="width:130px">Monto (USD)</th><th style="width:140px">Vencimiento</th><th style="width:160px">Estado</th><th class="noprint" style="width:80px"></th></tr></thead><tbody>';
+h+=D.gar.map((g,i)=>{const k='gar.'+i+'.';return '<tr><td>'+sel(k+'tipo',GART,g.tipo,'gar','Tipo')+'</td><td>'+inp(k+'pol',g.pol,'gar',{ph:'Número'})+'</td><td>'+inp(k+'aseg',g.aseg,'gar',{ph:'Emisor'})+'</td><td>'+inp(k+'monto',g.monto,'gar',{t:'number'})+'</td><td>'+inp(k+'vence',g.vence,'gar',{t:'date'})+'</td><td class="c" data-c="g-'+g.id+'"></td><td class="noprint c">'+(can('gar')?'<button class="mini x" data-a="delG" data-i="'+i+'">Quitar</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="7" class="hint c">Sin garantías registradas.</td></tr>';
+if(can('gar'))h+='<tr class="addrow"><td colspan="7"><button class="mini" data-a="addG">+ Garantía</button></td></tr>';return h+'</tbody></table></div></section>'}
+
+function mods(){let h='<section class="sec" id="s-mod"><h2>Modificaciones contractuales y multas <small>Los porcentajes se calculan sobre el monto del contrato principal</small></h2><div id="modLim" class="hint" style="margin-bottom:8px"></div><div class="wrap"><table class="t" style="min-width:1000px"><thead><tr><th style="width:34px">#</th><th style="width:190px">Tipo</th><th style="width:130px">Fecha</th><th style="width:116px">Valor (USD)</th><th style="width:70px">Días</th><th>Justificación y documento</th><th style="width:120px">Informe favorable de Contraloría</th></tr></thead><tbody>';
+h+=D.mods.map((m,i)=>{const k='mods.'+i+'.';return '<tr><td class="c">'+(i+1)+(can('mod')?'<div class="ed"><button class="mini x" data-a="delM" data-i="'+i+'">×</button></div>':'')+'</td><td>'+sel(k+'tipo',MODT,m.tipo,'mod','Tipo')+'</td><td>'+inp(k+'fecha',m.fecha,'mod',{t:'date'})+'</td><td>'+inp(k+'valor',m.valor,'mod',{t:'number',ph:'0,00'})+'</td><td>'+inp(k+'dias',m.dias,'mod',{t:'number',ph:'0'})+'</td><td>'+txt(k+'ref',m.ref,'mod','Motivo, informe y resolución')+'</td><td class="c">'+chk(k+'cge',m.cge,'mod')+'</td></tr>'}).join('')||'<tr><td colspan="7" class="hint c">Sin modificaciones.</td></tr>';
+if(can('mod'))h+='<tr class="addrow"><td colspan="7"><button class="mini" data-a="addM">+ Modificación</button></td></tr>';
+h+='</tbody></table></div><h3>Multas</h3><div class="wrap"><table class="t" style="min-width:1000px"><thead><tr><th style="width:34px">#</th><th style="width:130px">Fecha</th><th>Causa (obligación incumplida)</th><th style="width:80px">Días de retraso</th><th style="width:130px">Valor pendiente (base)</th><th style="width:96px">Tasa (por mil diario)</th><th style="width:110px">Multa</th><th style="width:120px">Estado</th></tr></thead><tbody>';
+h+=D.mul.map((m,i)=>{const k='mul.'+i+'.';return '<tr><td class="c">'+(i+1)+(can('mul')?'<div class="ed"><button class="mini x" data-a="delU" data-i="'+i+'">×</button></div>':'')+'</td><td>'+inp(k+'fecha',m.fecha,'mul',{t:'date'})+'</td><td>'+txt(k+'causa',m.causa,'mul','Obligación y cláusula')+'</td><td>'+inp(k+'dias',m.dias,'mul',{t:'number'})+'</td><td>'+inp(k+'base',m.base,'mul',{t:'number'})+'</td><td>'+inp(k+'tasa',m.tasa,'mul',{t:'number'})+'</td><td class="num" data-c="mu-'+m.id+'"></td><td>'+sel(k+'est',MEST,m.est,'mul','—')+'</td></tr>'}).join('')||'<tr><td colspan="8" class="hint c">Sin multas.</td></tr>';
+if(can('mul'))h+='<tr class="addrow"><td colspan="8"><button class="mini" data-a="addU">+ Multa</button> <span class="hint">la tasa por defecto viene de la base normativa; use la del contrato</span></td></tr>';
+return h+'</tbody><tfoot><tr><td colspan="6" class="num">TOTAL MULTAS VIGENTES</td><td class="num" id="muT"></td><td id="muP"></td></tr></tfoot></table></div></section>'}
+
+function novs(){let h='<section class="sec" id="s-nov"><h2>Novedades <small>Las de severidad alta abiertas impiden pasar de Ejecución</small></h2><div class="wrap"><table class="t" style="min-width:1050px"><thead><tr><th style="width:34px">#</th><th style="width:140px">Fecha</th><th style="width:150px">Tipo</th><th>Descripción y acción tomada</th><th style="width:100px">Severidad</th><th style="width:150px">Responsable</th><th style="width:120px">Estado</th><th style="width:140px">Cierre</th></tr></thead><tbody>';
+h+=D.nov.map((n,i)=>{const k='nov.'+i+'.';return '<tr><td class="c">'+(i+1)+(can('nov')?'<div class="ed"><button class="mini x" data-a="delN" data-i="'+i+'">×</button></div>':'')+'</td><td>'+inp(k+'fecha',n.fecha,'nov',{t:'date'})+'</td><td>'+sel(k+'tipo',NTIPOS,n.tipo,'nov','Tipo')+'</td><td>'+txt(k+'desc',n.desc,'nov','Qué pasó y qué se hizo')+'</td><td style="background:'+({Alta:'#ffd6d1',Media:'#fff0b3',Baja:'#e3f3e9'}[n.sev]||'')+'">'+sel(k+'sev',SEV,n.sev,'nov','—')+'</td><td>'+inp(k+'resp',n.resp,'nov',{ph:'Quién responde'})+'</td><td>'+sel(k+'est',ESTN,n.est,'nov','—')+'</td><td>'+inp(k+'cierre',n.cierre,'nov',{t:'date'})+'</td></tr>'}).join('')||'<tr><td colspan="8" class="hint c">Sin novedades.</td></tr>';
+if(can('nov'))h+='<tr class="addrow"><td colspan="8"><button class="mini" data-a="addN">+ Novedad</button></td></tr>';return h+'</tbody></table></div></section>'}
+
+function recep(){const r=D.rec,ob=D.c.tipo==='O';return '<section class="sec" id="s-rec"><h2>Recepción y liquidación <small>'+(ob?'Obras: recepción provisional y definitiva':'Bienes, servicios y consultoría: una sola recepción, que es definitiva')+' (arts. 57 y 93)</small></h2><div class="wrap"><table class="t hdr" style="min-width:820px">'+
+'<tr><td class="lb">Solicitud de recepción del contratista</td><td>'+inp('rec.sol',r.sol,'rec',{t:'date',i:'f-sol'})+'</td><td class="hint" id="recPres"></td></tr>'+
+'<tr><td class="lb">Acta '+(ob?'provisional':'de recepción (única)')+'</td><td>'+inp('rec.prov',r.prov,'rec',{t:'date',i:'f-prov'})+'</td><td class="hint">Requiere informe previo del administrador y técnico que no intervino en la ejecución.</td></tr>'+
+(ob?'<tr><td class="lb">Acta definitiva</td><td>'+inp('rec.def',r.def,'rec',{t:'date',i:'f-def'})+'</td><td class="hint" id="recDef"></td></tr>':'')+
+'<tr><td class="lb">Liquidación económica</td><td>'+inp('rec.liq',r.liq,'liq',{t:'date',i:'f-liq'})+'</td><td>'+inp('rec.saldo',r.saldo,'liq',{t:'number',ph:'Saldo a favor (+) o en contra (−) del contratista'})+'</td></tr>'+
+'<tr><td class="lb">Observaciones</td><td colspan="2">'+txt('rec.obs',r.obs,'rec','Observaciones de la recepción')+'</td></tr></table></div><div id="liqRes" style="margin-top:10px"></div></section>'}
+
+function normas(){const P=D.par,pi=(k,ph)=>inp('par.'+k,P[k],'par',{t:'number',ph});
+return '<section class="sec" id="s-nor"><h2>Base normativa y parámetros de control <small>Los controles usan estos valores; ajústelos si cambia la norma</small></h2><p class="warnbox">Herramienta de apoyo a la administración del contrato. Los porcentajes y montos se tomaron de la LOSNCP reformada (octubre de 2025) y de su Reglamento General (Decreto Ejecutivo 193, octubre de 2025). El Reglamento ha tenido reformas posteriores: confirme cada valor con Asesoría Jurídica antes de aplicarlo.</p><div class="norm"><div><h3>Normativa aplicable</h3><ul>'+
+'<li><b>Constitución de la República</b>, art. 288: compras públicas con criterios de eficiencia, transparencia, calidad y responsabilidad.</li>'+
+'<li><b>LOSNCP</b> con la Ley Orgánica Reformatoria publicada en el Registro Oficial, Cuarto Suplemento 140, 7 de octubre de 2025. Elimina menor cuantía y cotización; fija ínfima cuantía hasta USD 10.000 (art. 50).</li>'+
+'<li><b>Reglamento General de la LOSNCP</b>, Decreto Ejecutivo 193, Registro Oficial, Noveno Suplemento 153, 28 de octubre de 2025, con sus reformas.</li>'+
+'<li><b>Ley Orgánica de Empresas Públicas (LOEP)</b>, art. 34 y título de contratación: la EMOV EP aplica el régimen común; el régimen especial de giro específico del negocio solo procede cuando el SERCOP lo determina (LOSNCP art. 38). No se considera giro específico la contratación de empresas que prestan servicios públicos sin riesgo de competencia en el mercado.</li>'+
+'<li><b>Modelos y metodologías del SERCOP</b> (pliegos, contratos, actas).</li>'+
+'<li><b>Ley Orgánica de la Contraloría y Normas de Control Interno</b>, y el reglamento de compensación obligatoria en la liquidación de contratos (Contraloría, 2025).</li></ul>'+
+'<h3>Controles que aplica la herramienta</h3><ul><li>Procedimiento según tipo y monto: ínfima cuantía, subasta inversa, licitación, concurso público (arts. 42, 47, 48 y 50).</li><li>Certificación presupuestaria que cubra el monto con IVA (art. 24) y PAC (art. 22).</li><li>Garantía de fiel cumplimiento del 5 % sobre el umbral, más 20 % de la diferencia si la oferta es 10 % o más inferior al presupuesto referencial en obras y servicios (art. 85).</li><li>Garantía de anticipo por el 100 % del anticipo (art. 86) y garantía técnica en equipos (art. 87).</li><li>Administrador designado y fiscalizador en obras (art. 81).</li><li>Multas por día de retraso sobre lo pendiente (art. 82) y causal de terminación cuando superan la garantía de fiel cumplimiento (art. 108).</li><li>Contratos complementarios, diferencias en cantidades y órdenes de trabajo dentro de los límites (arts. 101 a 103) y alerta de reporte a Contraloría sobre 15 % (art. 23).</li><li>Recepción presunta si no se suscribe el acta en 10 días (art. 93) y liquidación en el acta definitiva (arts. 94 y 95).</li></ul></div>'+
+'<div><h3>Parámetros</h3><table class="t"><tbody>'+
+'<tr><td>Presupuesto Inicial del Estado 2026 (USD)</td><td style="width:180px">'+pi('pie')+'</td></tr>'+
+'<tr><td>Monto máximo de ínfima cuantía y umbral de subasta, licitación y concurso (USD)</td><td>'+pi('umbral')+'</td></tr>'+
+'<tr><td>Coeficiente para exigir garantía de fiel cumplimiento (× PIE)</td><td>'+pi('coefFC')+'</td></tr>'+
+'<tr><td>Umbral resultante de fiel cumplimiento (USD)</td><td class="num" id="umbFC"></td></tr>'+
+'<tr><td>Garantía de fiel cumplimiento (%)</td><td>'+pi('fc')+'</td></tr>'+
+'<tr><td>Anticipo mínimo (%) cuando se otorga</td><td>'+pi('antMin')+'</td></tr>'+
+'<tr><td>Anticipo máximo (%)</td><td>'+pi('antMax')+'</td></tr>'+
+'<tr><td>Tasa de multa por defecto (por mil por día)</td><td>'+pi('tasaMulta')+'</td></tr>'+
+'<tr><td>Días para recepción presunta</td><td>'+pi('presunta')+'</td></tr>'+
+'<tr><td>Días mínimos entre recepción provisional y definitiva en obras</td><td>'+pi('defDias')+'</td></tr>'+
+'<tr><td>Alerta de vencimiento de garantías (días)</td><td>'+pi('alertaGar')+'</td></tr></tbody></table>'+
+'<h3>Límites de modificaciones según el tipo</h3><table class="t"><thead><tr><th>Tipo</th><th>Complementarios</th><th>Total con diferencias y órdenes</th><th>Diferencias</th><th>Órdenes de trabajo</th></tr></thead><tbody><tr><td>Bienes</td><td class="c">No permitidos</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr><tr><td>Servicios</td><td class="c">8 %</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr><tr><td>Consultoría</td><td class="c">15 % (35 % con informe de Contraloría)</td><td class="c">—</td><td class="c">—</td><td class="c">—</td></tr><tr><td>Obras</td><td class="c">8 %</td><td class="c">15 % (35 % con informe de Contraloría)</td><td class="c">5 %</td><td class="c">2 %</td></tr></tbody></table></div></div></section>'}
+
+function render(){document.getElementById('line').innerHTML=ETAPAS.map((e,i)=>'<li class="'+(i+1<D.etapa?'done':i+1===D.etapa?'now':'')+'"><b>'+(i+1)+'</b>'+esc(e)+'</li>').join('');
+document.getElementById('note').innerHTML=(D._ej?'<b>Ejemplo cargado</b> (contrato ficticio, detenido en Ejecución). Pulse "Nuevo" para empezar en blanco. ':'')+'<b>Etapa '+D.etapa+', '+esc(ETAPAS[D.etapa-1])+':</b> aquí se puede editar '+esc(PUEDE[D.etapa])+'.';
+document.getElementById('app').innerHTML=tablero()+ficha()+tdrs()+docs()+pagos()+garantias()+mods()+novs()+recep()+normas();logo();show(TAB,false);refresh()}
+let TAB=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'s-tab';
+function show(id,top=true){TAB=id;document.querySelectorAll('#app>.sec').forEach(s=>s.classList.toggle('off',s.id!==id));document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});if(location.hash!=='#'+id)try{history.replaceState(null,'','#'+id)}catch(e){}if(top)scrollTo({top:0});if(id==='s-tab')curva(calc())}
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();show(a.getAttribute('href').slice(1))});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(document.getElementById(h)&&h!==TAB)show(h)});
+
+function refresh(){const C=calc(),h=C.h,P=D.par,L=limites(),set=(id,v)=>{const e=document.getElementById(id);if(e)e.innerHTML=v},cs=(k,v)=>{const e=document.querySelector('[data-c="'+k+'"]');if(e)e.innerHTML=v};
+set('finView',C.f?fl(C.f):'—');set('tabFecha','corte al '+fl(h));set('umbFC',usd(C.umbralFC));
+const pm=procCheck();set('procMsg',pm===null?'':pm?'<span class="pill p-e">Revise el procedimiento</span>':'<span class="pill p-ok">Procedimiento acorde al monto</span>');
+const fc=[];if(pm)fc.push(pm);if(+D.c.certMonto&&C.prefIVA&&+D.c.certMonto<C.prefIVA-0.01)fc.push('La certificación presupuestaria ('+usd(D.c.certMonto)+') no cubre el presupuesto referencial con IVA ('+usd(C.prefIVA)+')');if(+D.c.monto>+D.c.pref&&+D.c.pref)fc.push('El monto adjudicado supera el presupuesto referencial');
+set('fichaChk',fc.map(x=>'<p class="warnbox" style="margin:4px 0">'+esc(x)+'</p>').join(''));
+D.ent.forEach(a=>{const p=frac(a,+h)*100,av=+a.av||0;cs('tot-'+a.id,usd(val(a)));cs('w-'+a.id,C.tot?n1(val(a)/C.tot*100):'');cs('p-'+a.id,n1(p));
+cs('e-'+a.id,av>=100?'<span class="pill p-ok">Aprobado</span>':av<p-10?'<span class="pill p-e">Atrasado</span>':av<p?'<span class="pill p-w">Leve atraso</span>':av>0?'<span class="pill p-n">En curso</span>':'<span class="pill p-n">Pendiente</span>')});
+set('eTot',usd(C.tot));set('ePr',n1(C.pr));set('eRe',n1(C.real));set('eDif',C.monto&&Math.abs(C.tot-C.monto)>0.5?'Difiere del monto adjudicado en '+usd(C.tot-C.monto):'');
+let ta=0,tm=0;D.pagos.forEach(p=>{const t=pd(p.fecha),pr=t?prog(t):0,am=(+p.valor||0)*(+D.c.antic||0)/100,mm=D.mul.filter(m=>m.est==='Descontada'&&m.fecha&&p.fecha&&m.fecha<=p.fecha&&!D.pagos.some(q=>q!==p&&q.fecha<p.fecha&&m.fecha<=q.fecha)).reduce((s,m)=>s+multa(m),0);ta+=am;tm+=mm;
+cs('pp-'+p.id,t?n1(pr):'');cs('pa-'+p.id,usd(am));cs('pm-'+p.id,usd(mm));cs('pn-'+p.id,usd((+p.valor||0)-am-mm))});
+set('pT',usd(C.planillado));set('pA',usd(ta));set('pM',usd(tm));set('pN',usd(C.planillado-ta-tm));set('pPct',n1(C.finPct)+' % del monto · pagado '+usd(C.pagado));
+D.gar.forEach(g=>{const v=pd(g.vence),d=v?dd(h,v):null;cs('g-'+g.id,d===null?'<span class="pill p-n">Sin fecha</span>':d<0?'<span class="pill p-e">Vencida</span>':d<=P.alertaGar?'<span class="pill p-w">Vence en '+d+' días</span>':'<span class="pill p-ok">Vigente · '+d+' días</span>')});
+set('garReq','Exigible: fiel cumplimiento '+(C.reqFC?usd(C.fcReq)+(C.baja?' (incluye 20 % de la diferencia por oferta baja)':''):'no exigible bajo el umbral de '+usd(C.umbralFC))+' · anticipo '+usd(C.antic)+(D.c.equipos?' · garantía técnica de equipos al recibir':'')+'.');
+D.mul.forEach(m=>cs('mu-'+m.id,usd(multa(m))));set('muT',usd(C.mult));set('muP',C.fcBase?n1(C.mult/C.fcBase*100)+' % de la garantía de fiel cumplimiento':'');
+set('modLim','Límites para '+esc(lab(TIPOS_C,D.c.tipo)||'el tipo seleccionado')+': complementarios '+(L.comp?L.comp+' %':'no permitidos')+(L.total?' · total con diferencias y órdenes '+L.total+' %':'')+(L.dif?' · diferencias '+L.dif+' %':'')+(L.ot?' · órdenes de trabajo '+L.ot+' %':'')+'. Actual: complementarios '+n1(C.pcComp)+' %'+(D.c.tipo==='O'?', diferencias '+n1(C.pcDif)+' %, órdenes '+n1(C.pcOt)+' %':'')+'.');
+const sol=pd(D.rec.sol),prov=pd(D.rec.prov);set('recPres',sol?(prov?'Acta suscrita '+dd(sol,prov)+' días después de la solicitud.':'Plazo para suscribir el acta: '+fl(add(sol,P.presunta))+(h>add(sol,P.presunta)?' <span class="pill p-e">Vencido: riesgo de recepción presunta</span>':'')):'');
+set('recDef',prov?'Definitiva desde '+fl(add(prov,P.defDias))+' ('+P.defDias+' días después de la provisional)':'');
+set('liqRes',D.rec.liq||D.etapa>=5?'<p class="hint">Monto contratado '+usd(C.monto)+' · modificaciones '+usd(C.comp+C.dif+C.ot)+' · planillado '+usd(C.planillado)+' · anticipo por amortizar '+usd(C.saldo)+' · multas '+usd(C.mult)+'</p>':'');
+const dv=C.real-C.pr;set('head',C.monto?'Avance de '+n1(C.real)+' % frente a '+n1(C.pr)+' % programado'+(dv<-0.5?': atraso de '+n1(-dv)+' puntos':': contrato al día'):'Complete la ficha del contrato para ver el tablero');
+const k=(cls,l,big,sub)=>'<div class="kpi '+cls+'"><em>'+l+'</em><b>'+big+'</b><span>'+sub+'</span></div>',mp=C.fcBase?C.mult/C.fcBase*100:0;
+set('kpis',k(dv<-5?'r':dv<-0.5?'y':'g','Avance físico',n1(C.real)+' %','programado '+n1(C.pr)+' %')+k(C.spi<0.9?'r':C.spi<0.98?'y':'g','Índice de cumplimiento',n2(C.spi),'real / programado (meta ≥ 0,90)')+k(C.dTot&&C.dUs/C.dTot*100>C.real+10?'r':'','Plazo consumido',C.dTot?n1(C.dUs/C.dTot*100)+' %':'—',C.dTot?C.dUs+' de '+C.dTot+' días · termina '+fl(C.f):'defina inicio y plazo')+k('','Ejecución financiera',n1(C.finPct)+' %',usd(C.planillado)+' de '+usd(C.monto))+k('','Anticipo por amortizar',usd(C.saldo),'de '+usd(C.antic))+k(mp>=100?'r':mp>=50?'y':'g','Multas',usd(C.mult),n1(mp)+' % de la garantía de fiel cumplimiento')+k(C.altas?'r':C.abiertas?'y':'g','Novedades abiertas',String(C.abiertas),C.altas+' de severidad alta')+k(C.dOk<C.ap.filter(x=>x[0]<=D.etapa).length?'y':'g','Habilitantes',C.dOk+' / '+C.ap.length,'cumplidos del total aplicable'));
+alerts(C);frentes(C);money(C,L);docsChart(C);novChart();curva(C);set('gantt',gantt(C));checks()}
+
+function alerts(C){const h=C.h,A=[],P=D.par,ad=(d,t,cls)=>A.push({d,t,cls});
+if(C.f){const r=dd(h,C.f);ad(C.f,r<0?'Plazo contractual vencido hace '+(-r)+' días':'Fin del plazo contractual (quedan '+r+' días)',r<0?'p-e':r<=30?'p-w':'p-n')}
+D.gar.forEach(g=>{const v=pd(g.vence);if(v){const r=dd(h,v);if(r<=P.alertaGar)ad(v,(r<0?'Venció':'Vence')+' la garantía de '+g.tipo.toLowerCase()+(g.pol?' ('+g.pol+')':''),r<0?'p-e':'p-w')}});
+if(C.reqFC&&C.fcReg<C.fcReq-0.01&&D.etapa>=3)ad(h,'Garantía de fiel cumplimiento registrada ('+usd(C.fcReg)+') menor a la exigible ('+usd(C.fcReq)+')','p-e');
+if(C.antic>0&&C.antReg<C.antic-0.01&&D.etapa>=3)ad(h,'Garantía de anticipo menor al anticipo entregado','p-e');
+if(C.mult>=C.fcBase&&C.mult>0)ad(h,'Las multas superan la garantía de fiel cumplimiento: causal de terminación unilateral (art. 108)','p-e');
+if(C.pcMod>15)ad(h,'Modificaciones sobre 15 % del contrato: reportar justificación a Contraloría (art. 23)','p-w');
+const sol=pd(D.rec.sol);if(sol&&!D.rec.prov){const lim=add(sol,P.presunta);ad(lim,'Suscribir el acta de recepción antes de esta fecha (recepción presunta, art. 93)',h>lim?'p-e':'p-w')}
+D.nov.filter(n=>n.est!=='Cerrada'&&n.sev==='Alta').forEach(n=>ad(pd(n.fecha)||h,'Novedad alta abierta: '+n.desc,'p-e'));
+D.ent.forEach(a=>{const e=pd(a.fin);if(e&&(+a.av||0)<100){const r=dd(h,e);if(r<0)ad(e,'Entregable vencido sin aprobar: '+a.desc,'p-e');else if(r<=15)ad(e,'Entregable por vencer: '+a.desc,'p-w')}});
+A.sort((a,b)=>a.d-b.d);document.getElementById('fA').innerHTML=A.length?A.map(a=>'<li><span class="pill '+a.cls+'">'+fl(a.d)+'</span><span>'+esc(a.t)+'</span></li>').join(''):'<li><span class="pill p-ok">Al día</span><span>Sin alertas.</span></li>'}
+
+function curva(C){const el=document.getElementById('fS');if(!el)return;const s=C.s,f=C.f;if(!s||!f||!C.tot){el.innerHTML='<p class="hint">Complete inicio, plazo y entregables valorados para ver la curva.</p>';return}
+const W=Math.max(320,Math.round(el.clientWidth||700)),H=W<520?260:300,Lm=40,R=16,T=12,B=28,S=+s,Ee=+f+DAY,x=t=>Lm+(t-S)/(Ee-S)*(W-Lm-R),y=v=>T+(1-Math.max(0,Math.min(100,v))/100)*(H-T-B);
+let g='';[0,25,50,75,100].forEach(v=>g+='<line x1="'+Lm+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#e1e6ec"/><text x="'+(Lm-6)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'%</text>');
+let m=new Date(s.getFullYear(),s.getMonth()+1,1),i=0;while(+m<Ee){if(W>=520||i%2===0)g+='<line x1="'+x(+m)+'" x2="'+x(+m)+'" y1="'+(H-B)+'" y2="'+(H-B+4)+'" stroke="#999"/><text x="'+x(+m)+'" y="'+(H-B+16)+'" text-anchor="middle">'+MES[m.getMonth()]+(m.getMonth()===0||i===0?' '+String(m.getFullYear()).slice(2):'')+'</text>';m=new Date(m.getFullYear(),m.getMonth()+1,1);i++}
+const pts=[];for(let t=S;t<Ee;t+=2*DAY)pts.push([t,prog(new Date(t))]);pts.push([Ee,prog(new Date(Ee))]);
+const Pp=a=>a.map((p,j)=>(j?'L':'M')+x(Math.min(Ee,Math.max(S,p[0]))).toFixed(1)+' '+y(p[1]).toFixed(1)).join('');
+g+='<path d="'+Pp(pts)+'" fill="none" stroke="#c4e0f5" stroke-width="5" stroke-linejoin="round"/>';
+const cs=[...D.pagos].filter(c=>pd(c.fecha)&&c.est!=='Observada').sort((a,b)=>a.fecha.localeCompare(b.fecha));let ac=0;
+const fi=[[S,0]].concat(cs.map(c=>{ac+=+c.valor||0;return[+pd(c.fecha),C.monto?ac/C.monto*100:0]})),re=[[S,0]].concat(cs.map(c=>[+pd(c.fecha),+c.fis||0]));
+if(cs.length){g+='<path d="'+Pp(fi)+'" fill="none" stroke="#F4C20D" stroke-width="2.5" stroke-dasharray="6 4"/><path d="'+Pp(re)+'" fill="none" stroke="#1B6DB0" stroke-width="3"/>'+re.slice(1).map(p=>'<circle cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="4" fill="#1B6DB0" stroke="#fff" stroke-width="1.5"/>').join('');const lp=re[re.length-1];g+='<text x="'+(x(lp[0])+7)+'" y="'+(y(lp[1])+14)+'" fill="#1B6DB0" font-weight="700">'+n1(lp[1])+'%</text>'}
+const hh=+C.h;if(hh>=S&&hh<=Ee)g+='<line x1="'+x(hh)+'" x2="'+x(hh)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#E03C31" stroke-width="2"/><text x="'+(x(hh)-4)+'" y="'+(T+10)+'" text-anchor="end" fill="#E03C31" font-weight="700">Hoy</text>';
+el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" font-family="Arial" font-size="11" fill="#595959" role="img" aria-label="Curva S de avance programado, real y financiero">'+g+'</svg>'}
+
+function frentes(C){const h=+C.h;document.getElementById('fF').innerHTML=D.ent.filter(a=>val(a)).map(a=>{const p=frac(a,h)*100,r=+a.av||0;return '<div class="hr"><div><b>'+esc(a.desc.length>48?a.desc.slice(0,46)+'…':a.desc)+'</b><br><span class="hint">'+n1(val(a)/C.tot*100)+' % del valor</span></div><div class="trk"><i class="pg" style="width:'+p+'%"></i><i class="rl" style="width:'+r+'%"></i></div><div class="v">'+n1(r)+' %<br><span class="hint" style="font-weight:400">prog. '+n1(p)+' %</span></div></div>'}).join('')||'<p class="hint">Valore los entregables.</p>'}
+
+function money(C,L){const bar=(l,v,max,col,sub,lim)=>{const p=max?Math.min(100,v/max*100):0;return '<div class="hr"><div><b>'+l+'</b><br><span class="hint">'+sub+'</span></div><div class="trk"><i style="width:'+p+'%;background:'+col+'"></i>'+(lim!=null?'<i class="lim" style="left:'+Math.min(100,lim)+'%"></i>':'')+'</div><div class="v">'+n1(max?v/max*100:0)+' %</div></div>'};
+let h=bar('Planillado',C.planillado,C.monto,'#1B6DB0',usd(C.planillado)+' de '+usd(C.monto))+bar('Pagado',C.pagado,C.monto,'#4DA3E0',usd(C.pagado))+bar('Anticipo amortizado',C.amort,C.antic,'#F4C20D',usd(C.amort)+' de '+usd(C.antic))+bar('Plazo consumido',C.dUs,C.dTot,'#595959',C.dUs+' de '+C.dTot+' días');
+h+=bar('Multas frente a la garantía',C.mult,C.fcBase,'#E03C31',usd(C.mult)+' de '+usd(C.fcBase),100);
+const sc=v=>v/40*100;h+='<div class="hr"><div><b>Modificaciones</b><br><span class="hint">escala 0 a 40 % del contrato</span></div><div class="trk"><i style="width:'+Math.min(100,sc(C.pcMod))+'%;background:#6f86c7"></i>'+(L.total||L.comp?'<i class="lim" style="left:'+sc(L.total||L.comp)+'%"></i>':'')+'</div><div class="v">'+n1(C.pcMod)+' %</div></div>';
+document.getElementById('fM').innerHTML=h}
+function docsChart(C){document.getElementById('fD').innerHTML=ETAPAS.map((e,i)=>{const ap=C.ap.filter(x=>x[0]===i+1),ok=ap.filter(x=>D.docs[x[1]]&&D.docs[x[1]].ok).length,p=ap.length?ok/ap.length*100:100;return '<div class="hr"><div><b>'+(i+1)+'. '+esc(e)+'</b></div><div class="trk"><i style="width:'+p+'%;background:'+(i+1<D.etapa&&p<100?'#E03C31':p>=100?'#2e8b3e':'#1B6DB0')+'"></i></div><div class="v">'+ok+' / '+ap.length+'</div></div>'}).join('')}
+function novChart(){const rows=NTIPOS.map(t=>{const ns=D.nov.filter(n=>n.tipo===t);return{t,a:ns.filter(n=>n.est==='Abierta').length,p:ns.filter(n=>n.est==='En proceso').length,c:ns.filter(n=>n.est==='Cerrada').length,n:ns.length}}).filter(r=>r.n),mx=Math.max(1,...rows.map(r=>r.n));
+document.getElementById('fN').innerHTML=rows.map(r=>'<div class="hr"><div><b>'+r.t+'</b></div><div class="seg" title="'+r.a+' abiertas, '+r.p+' en proceso, '+r.c+' cerradas"><i style="width:'+r.a/mx*100+'%;background:#E03C31"></i><i style="width:'+r.p/mx*100+'%;background:#F4C20D"></i><i style="width:'+r.c/mx*100+'%;background:#2e8b3e"></i></div><div class="v">'+r.n+(r.a+r.p?' <span class="hint" style="font-weight:400">('+(r.a+r.p)+' sin cerrar)</span>':'')+'</div></div>').join('')||'<p class="hint">Sin novedades registradas.</p>'}
+
+function gantt(C){if(!C.s||!C.f)return '<p class="hint">Complete inicio y plazo en la ficha del contrato.</p>';let lo=+C.s,hi=+C.f+DAY;const as=D.ent.filter(a=>pd(a.ini)&&pd(a.fin));if(!as.length)return '<p class="hint">Agregue fechas a los entregables.</p>';
+as.forEach(a=>{lo=Math.min(lo,+pd(a.ini));hi=Math.max(hi,+pd(a.fin)+DAY)});const p=t=>((t-lo)/(hi-lo)*100).toFixed(2)+'%',h=+C.h,ln='<i class="vl f" style="left:'+p(+C.f+DAY)+'"></i>'+(h>=lo&&h<=hi?'<i class="vl" style="left:'+p(h)+'"></i>':'');
+let mh='',m=new Date(new Date(lo).getFullYear(),new Date(lo).getMonth()+1,1);while(+m<hi){mh+='<span style="left:'+p(+m)+'">'+MES[m.getMonth()]+(m.getMonth()===0?' '+String(m.getFullYear()).slice(2):'')+'</span><i class="vl" style="left:'+p(+m)+';border-left:1px solid #d5dbe2"></i>';m=new Date(m.getFullYear(),m.getMonth()+1,1)}
+return '<div class="gt"><div></div><div class="gm">'+mh+'</div>'+[...as].sort((a,b)=>a.ini.localeCompare(b.ini)).map(a=>{const i=+pd(a.ini),e=+pd(a.fin)+DAY,late=(+a.av||0)<frac(a,h)*100-10;return '<div class="gl">'+esc(a.desc||'(sin descripción)')+'</div><div class="gb">'+ln+'<span class="gbr'+(late?' late':'')+'" style="left:'+p(i)+';width:'+((e-i)/(hi-lo)*100).toFixed(2)+'%" title="'+esc(a.desc)+': '+fl(pd(a.ini))+' a '+fl(pd(a.fin))+', avance '+n1(a.av)+' %"><i style="width:'+Math.min(100,+a.av||0)+'%"></i></span></div>'}).join('')+'</div>'}
+
+function rules(){const R=[],c=D.c,C=calc(),P=D.par,L=limites(),add2=(id,s,ok,tx,go,tab,base,j)=>R.push({id,s,area:ETAPAS[s-1],ok:!!ok,txt:tx,go,tab,base,j}),ob=c.tipo==='O',isIC=c.proc==='IC';
+add2('obj',1,c.objeto.trim().length>=10,'Objeto de contratación','f-objeto','s-fic');
+add2('uni',1,c.unidad.trim(),'Unidad requirente','f-unidad','s-fic');
+add2('tip',1,c.tipo,'Tipo de contratación','f-tipo','s-fic');
+add2('pro',1,c.proc,'Procedimiento seleccionado','f-proc','s-fic');
+add2('prf',1,+c.pref>0,'Presupuesto referencial','f-pref','s-fic','LOSNCP art. 23');
+const pm=procCheck();add2('pmo',1,pm==='',pm||'Procedimiento acorde al tipo y al monto','f-proc','s-fic','LOSNCP arts. 42, 47, 48, 50');
+add2('cer',1,c.certNum.trim()&&+c.certMonto>=C.prefIVA-0.01,+c.certMonto&&+c.certMonto<C.prefIVA-0.01?'La certificación presupuestaria no cubre el referencial con IVA ('+usd(C.prefIVA)+')':'Certificación presupuestaria que cubre el referencial con IVA',c.certNum.trim()?'f-certM':'f-cert','s-fic','LOSNCP art. 24');
+add2('alc',1,D.tdr.alcance.trim().length>=10,'Alcance del TDR o especificaciones','f-alc','s-tdr','LOSNCP art. 23');
+const inc=D.ent.filter(a=>!(a.desc.trim()&&+a.cant>0&&+a.pu>0&&pd(a.ini)&&pd(a.fin)&&pd(a.fin)>=pd(a.ini))),Ln=a=>a.map(x=>'#'+(D.ent.indexOf(x)+1)).join(', ');
+add2('ent',1,D.ent.length&&!inc.length,inc.length?'Entregables incompletos: '+Ln(inc):'Entregables valorados y con fechas',inc[0]&&'a-'+inc[0].id,'s-tdr');
+const sc=D.ent.filter(a=>a.desc.trim()&&!a.crit.trim());add2('cri',1,!sc.length,sc.length?'Entregables sin criterio de aceptación: '+Ln(sc):'Criterios de aceptación definidos',sc[0]&&'a-'+sc[0].id,'s-tdr',null,true);
+if(isIC){add2('acu',2,!(+c.acumCPC>P.umbral),'Acumulado anual del mismo CPC dentro de '+usd(P.umbral)+' (sin subdividir)','f-proc','s-fic','LOSNCP art. 50')}
+add2('cod',2,isIC||c.codigo.trim(),'Código del proceso en el Portal','f-codigo','s-fic');
+add2('ctt',2,c.contratista.trim(),'Contratista adjudicado','f-contratista','s-fic');
+add2('ruc',2,/^\d{13}$/.test(c.ruc),'RUC de 13 dígitos','f-ruc','s-fic');
+add2('mon',2,+c.monto>0&&(!+c.pref||+c.monto<=+c.pref),+c.monto>+c.pref&&+c.pref?'El monto adjudicado supera el presupuesto referencial':'Monto adjudicado dentro del referencial','f-monto','s-fic');
+add2('emo',2,!C.tot||Math.abs(C.tot-C.monto)<=0.5,'Entregables suman el monto adjudicado ('+usd(C.tot)+')','f-monto','s-tdr',null,true);
+add2('fir',3,pd(c.firma)||isIC,'Fecha de suscripción','f-firma','s-fic');
+add2('ini',3,pd(c.inicio)&&+c.plazo>0,'Inicio y plazo del contrato','f-inicio','s-fic');
+add2('adm',3,c.admin.trim(),'Administrador del contrato designado','f-admin','s-fic','LOSNCP art. 81');
+if(ob)add2('fis',3,c.fisc.trim(),'Fiscalizador designado (obras)','f-fisc','s-fic','LOSNCP art. 81');
+const an=+c.antic||0;add2('ant',3,!an||(an>=P.antMin&&an<=P.antMax),'Anticipo entre '+P.antMin+' % y '+P.antMax+' % (actual '+n1(an)+' %)','f-antic','s-fic','RGLOSNCP · LOSNCP art. 86');
+add2('gfc',3,!C.reqFC||C.fcReg>=C.fcReq-0.01,C.reqFC?'Garantía de fiel cumplimiento por '+usd(C.fcReq)+(C.baja?' (incluye incremento por oferta baja)':''):'Garantía de fiel cumplimiento no exigible bajo '+usd(C.umbralFC),'s-gar','s-gar','LOSNCP art. 85');
+if(an)add2('gan',3,C.antReg>=C.antic-0.01,'Garantía de buen uso del anticipo por '+usd(C.antic),'s-gar','s-gar','LOSNCP art. 86');
+DOCS.forEach(([e,k,n,b,f])=>{if(f(D))add2('d-'+k,e,D.docs[k]&&D.docs[k].ok,n,'d-'+k,'s-doc',b)});
+const uc=[...D.pagos].filter(p=>pd(p.fecha)).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+if(!isIC)add2('pla',4,uc&&dd(pd(uc.fecha),C.h)<=35,'Planilla o informe de avance en los últimos 35 días','s-pag','s-pag',null,true);
+add2('spi',4,C.spi>=0.9,'Índice de cumplimiento ≥ 0,90 (actual '+n2(C.spi)+')','s-tab','s-tab',null,true);
+add2('alt',4,!C.altas,'Sin novedades de severidad alta abiertas','s-nov','s-nov');
+const ve=D.gar.filter(g=>pd(g.vence)&&pd(g.vence)<C.h&&D.etapa<6);add2('vig',4,!ve.length,ve.length?'Garantías vencidas: '+ve.map(g=>g.tipo).join(', '):'Garantías vigentes','s-gar','s-gar','LOSNCP arts. 85-86');
+add2('mul',4,!(C.mult>0&&C.mult>=C.fcBase),'Multas ('+usd(C.mult)+') por debajo de la garantía de fiel cumplimiento','s-mod','s-mod','LOSNCP arts. 82 y 108');
+add2('mco',4,C.pcComp<=L.comp+1e-9,L.comp?'Contratos complementarios hasta '+L.comp+' % (actual '+n1(C.pcComp)+' %)':'Sin contratos complementarios en adquisición de bienes','s-mod','s-mod','LOSNCP art. 101');
+if(L.total)add2('mto',4,C.pcMod<=L.total+1e-9,'Complementarios, diferencias y órdenes hasta '+L.total+' % (actual '+n1(C.pcMod)+' %)','s-mod','s-mod','LOSNCP art. 101');
+if(L.dif!=null)add2('mdi',4,C.pcDif<=L.dif+1e-9,'Diferencias en cantidades hasta '+L.dif+' % (actual '+n1(C.pcDif)+' %)','s-mod','s-mod','LOSNCP art. 102');
+if(L.ot!=null)add2('mot',4,C.pcOt<=L.ot+1e-9,'Órdenes de trabajo hasta '+L.ot+' % (actual '+n1(C.pcOt)+' %)','s-mod','s-mod','LOSNCP art. 103');
+add2('m15',4,C.pcMod<=15||D.mods.some(m=>m.cge),'Reporte a Contraloría si las modificaciones superan 15 %','s-mod','s-mod','LOSNCP art. 23',true);
+add2('fav',4,C.real>=99.95,'Entregables al 100 % (actual '+n1(C.real)+' %)','s-tdr','s-tdr');
+const sol=pd(D.rec.sol),prov=pd(D.rec.prov);
+add2('rpr',5,prov,ob?'Fecha del acta de recepción provisional':'Fecha del acta de recepción','f-prov','s-rec','LOSNCP arts. 57 y 93');
+add2('rpz',5,!sol||(prov?dd(sol,prov)<=P.presunta:dd(sol,C.h)<=P.presunta),'Acta suscrita dentro de '+P.presunta+' días desde la solicitud','f-sol','s-rec','LOSNCP art. 93',true);
+if(c.equipos)add2('gte',5,D.gar.some(g=>g.tipo==='Técnica'&&g.vence),'Garantía técnica registrada','s-gar','s-gar','LOSNCP art. 87');
+if(ob)add2('rde',5,pd(D.rec.def)&&prov&&dd(prov,pd(D.rec.def))>=P.defDias,'Acta definitiva al menos '+P.defDias+' días después de la provisional','f-def','s-rec','LOSNCP art. 93');
+add2('ncl',5,!C.abiertas,'Todas las novedades cerradas ('+C.abiertas+' abiertas)','s-nov','s-nov');
+add2('liq',6,pd(D.rec.liq)||isIC,'Liquidación económica registrada','f-liq','s-rec','LOSNCP arts. 94-95');
+add2('pmo2',6,!C.monto||Math.abs(C.planillado-(C.monto+C.comp+C.dif+C.ot))/C.monto<=0.01,'Planillado igual al monto con modificaciones ('+usd(C.planillado)+')','s-pag','s-pag',null,true);
+if(an)add2('amo',6,C.saldo<=0.01,'Anticipo amortizado por completo','s-pag','s-pag','LOSNCP art. 86');
+return R}
+const st=r=>r.ok?'ok':(D.just[r.id]&&r.j?'ok':(r.s<=D.etapa?(r.j?'warn':'err'):'pend'));
+
+function checks(){const R=rules(),cur=D.etapa;let err=0,warn=0,ok=0;R.forEach(r=>{const s=st(r);if(s==='err')err++;else if(s==='warn')warn++;else if(s==='ok')ok++});
+const blk=R.filter(r=>r.s<=cur&&st(r)!=='ok');document.getElementById('bVal').textContent='Validación'+(blk.length?' ('+blk.length+')':' ✓');
+let h='<button class="mini close" id="bClose">Cerrar</button><h2>Ficha de validación</h2><p class="hint" style="margin:0">'+esc(D.c.codigo||'Proceso sin código')+' · etapa '+cur+': '+esc(ETAPAS[cur-1])+'</p><div class="score"><span class="s-err">'+err+' por cumplir</span><span class="s-warn">'+warn+' por justificar</span><span class="s-ok">'+ok+' cumplidas</span></div>';
+ETAPAS.forEach(a=>{const rs=R.filter(r=>r.area===a);if(!rs.length)return;h+='<h3>'+esc(a)+'</h3><ul class="ck">'+rs.map(r=>{const s=st(r);return '<li class="'+s+'"><i></i><div>'+esc(r.txt)+(r.go&&(s==='err'||s==='warn')?' <a data-go="'+esc(r.go)+'" data-tab="'+esc(r.tab||'')+'">Ir</a>':'')+(r.base?'<small>'+esc(r.base)+'</small>':'')+(r.j&&!r.ok&&r.s<=cur?'<input aria-label="Justificación" data-j="'+r.id+'" value="'+esc(D.just[r.id]||'')+'" placeholder="Justificación">':'')+'</div></li>'}).join('')+'</ul>'});
+h+='<div class="gate">';
+if(cur<6){h+='<label for="resp" style="font-weight:700;font-size:14px">Responsable de '+esc(ETAPAS[cur-1])+'</label><input id="resp" placeholder="Nombre y cargo"><button class="btn" style="background:#1B6DB0;color:#fff" id="bNext"'+(blk.length?' disabled':'')+'>Pasar a '+esc(ETAPAS[cur])+'</button>';if(blk.length)h+='<p class="hint" style="margin:0">Faltan '+blk.length+' verificaciones de esta etapa o de las anteriores.</p>'}
+else h+='<p style="margin:0"><b>Contrato liquidado y cerrado.</b></p>';
+if(cur>1)h+='<button class="btn red" id="bBack">Devolver a '+esc(ETAPAS[cur-2])+'</button>';
+h+='</div>'+(D.log.length?'<ol class="log">'+D.log.map(l=>'<li>'+esc(l.f)+' · '+esc(l.a)+' · '+esc(l.n)+(l.nota?' · '+esc(l.nota):'')+'</li>').join('')+'</ol>':'');
+const side=document.getElementById('side'),ae=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.j,rv=(document.getElementById('resp')||{}).value||'';
+side.innerHTML=h;if(rv)document.getElementById('resp').value=rv;
+if(ae){const el=side.querySelector('[data-j="'+ae+'"]');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));
+R.filter(r=>st(r)==='err'&&r.go).forEach(r=>{const el=document.getElementById(r.go);if(el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))el.classList.add('bad')});nav()}
+
+function logo(){let src=null;try{src=localStorage.getItem('emov-logo-propio')}catch(e){}
+if(!src)src=LOGO0.indexOf('__')===0?'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 90"><rect width="220" height="90" rx="10" fill="#fff"/><path d="M14 66 Q60 10 110 40 T206 22" fill="none" stroke="#4DA3E0" stroke-width="7" stroke-linecap="round"/><text x="110" y="74" font-family="Arial" font-weight="700" font-size="34" text-anchor="middle" fill="#1B6DB0">EMOV EP</text></svg>'):LOGO0;
+const u='url("'+src+'")';document.getElementById('logoA').style.backgroundImage=u;document.querySelectorAll('.logoB').forEach(e=>e.style.backgroundImage=u)}
+document.getElementById('logoA').onclick=()=>document.getElementById('fLogo').click();
+document.getElementById('fLogo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{localStorage.setItem('emov-logo-propio',r.result)}catch(x){toast('No se pudo guardar el logo en el navegador.')}logo();toast('Logo actualizado en este navegador.')};r.readAsDataURL(f)};
+
+const setK=(k,v)=>{const p=k.split('.');let o=D;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v};
+const app=document.getElementById('app');
+app.addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;let v=el.type==='checkbox'?el.checked:el.value;if(el.type==='number'&&v!=='')v=+v;if(/\.(av|fis)$/.test(k)&&v!=='')v=Math.max(0,Math.min(100,v));setK(k,v);delete D._ej;save();refresh()});
+app.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox'||/^par\./.test(e.target.dataset.k||''))render()});
+let fT=null;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,h=fd(hoy());delete D._ej;
+if(a==='foto'){fT=i;document.getElementById('fImg').click();return}
+if(a==='delF')D.pagos[i].fotos.splice(+b.dataset.j,1);
+if(a==='addE')D.ent.push(E());if(a==='delE')D.ent.splice(i,1);
+if(a==='addP'){const C=calc();D.pagos.push({id:nid(),fecha:h,periodo:'',valor:'',fis:Math.round(C.real*10)/10,est:'Presentada',obs:'',fotos:[]})}if(a==='delP')D.pagos.splice(i,1);
+if(a==='addG')D.gar.push({id:nid(),tipo:'',pol:'',aseg:'',monto:'',vence:''});if(a==='delG')D.gar.splice(i,1);
+if(a==='addM')D.mods.push({id:nid(),tipo:'',fecha:h,valor:'',dias:'',ref:'',cge:false});if(a==='delM')D.mods.splice(i,1);
+if(a==='addU')D.mul.push({id:nid(),fecha:h,causa:'',dias:'',base:'',tasa:D.par.tasaMulta,est:'Notificada'});if(a==='delU')D.mul.splice(i,1);
+if(a==='addN')D.nov.unshift({id:nid(),fecha:h,tipo:'',desc:'',sev:'',resp:'',est:'Abierta',cierre:''});if(a==='delN')D.nov.splice(i,1);
+save();render()});
+document.getElementById('fImg').onchange=e=>{const fs=[...e.target.files],c=D.pagos[fT];e.target.value='';if(!fs.length||!c)return;let n=0;
+fs.forEach(f=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);c.fotos.push(cv.toDataURL('image/jpeg',.75));URL.revokeObjectURL(im.src);if(++n===fs.length){save();render();toast(fs.length+' foto(s) agregada(s). Quedan dentro del archivo al pulsar "Guardar archivo".')}};im.onerror=()=>{toast('No se pudo leer '+f.name);if(++n===fs.length){save();render()}};im.src=URL.createObjectURL(f)})};
+const side=document.getElementById('side');
+document.getElementById('bVal').onclick=()=>side.classList.toggle('open');
+side.addEventListener('input',e=>{const j=e.target.dataset.j;if(!j)return;if(e.target.value.trim())D.just[j]=e.target.value;else delete D.just[j];save();checks()});
+side.addEventListener('click',e=>{if(e.target.id==='bClose'){side.classList.remove('open');return}
+const go=e.target.dataset.go;if(go){const tb=e.target.dataset.tab;let el=document.getElementById(go);const sc=el&&el.closest('.sec');const tid=(sc&&sc.id)||tb;if(tid&&tid!==TAB)show(tid,false);el=document.getElementById(go);if(el){if(innerWidth<1700)side.classList.remove('open');el.scrollIntoView({behavior:'smooth',block:'center'});const f=el.matches('input,select,textarea')?el:el.querySelector('input:not(:disabled),select:not(:disabled),textarea:not(:disabled)');f&&setTimeout(()=>f.focus({preventScroll:true}),350)}return}
+if(e.target.id==='bNext'){const r=document.getElementById('resp'),n=r.value.trim();if(n.length<5){toast('Escriba el nombre y cargo del responsable.');r.focus();return}
+D.log.push({a:'Pasó a '+ETAPAS[D.etapa],n,f:now()});D.etapa++;save();render();toast('Etapa '+D.etapa+': '+ETAPAS[D.etapa-1]+'. Guarde el archivo para dejar constancia.');scrollTo({top:0,behavior:'smooth'})}
+if(e.target.id==='bBack'){const n=(document.getElementById('resp')||{}).value||'';ask('Devolver a '+ETAPAS[D.etapa-2],'Escriba qué debe corregirse y quién devuelve.','',v=>{if(v.trim().length<10){toast('Explique el motivo de la devolución.');return}D.log.push({a:'Devuelto a '+ETAPAS[D.etapa-2],n:n||'—',f:now(),nota:v.trim()});D.etapa--;save();render()},false)}});
+const dlg=document.getElementById('dlg');let cb=null;
+function ask(t,p,x,f,pick){document.getElementById('dT').textContent=t;document.getElementById('dP').textContent=p;document.getElementById('dX').value=x;document.getElementById('pick').style.display=pick?'':'none';cb=f;try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+dlg.addEventListener('close',()=>{if(dlg.returnValue==='ok'&&cb)cb(document.getElementById('dX').value);cb=null});
+const dump=()=>{const c=JSON.parse(JSON.stringify(D));delete c._ej;c.guardado=now();return JSON.stringify(c)};
+const fname=()=>(D.c.codigo||'contrato').replace(/[^A-Za-z0-9_-]+/g,'-');
+let DL=null;try{window.claude&&window.claude.use&&window.claude.use('downloads').then(x=>{DL=x}).catch(()=>{})}catch(e){}
+async function download(name,data,type){if(DL){try{await DL.save({filename:name,data});toast('Guardado: '+name);return}catch(e){toast('No se completó la descarga.');return}}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Descargado: '+name)}catch(e){ask('Datos del contrato','Este navegador no permite descargar. Copie este texto y guárdelo como .json.',dump(),null,false)}}
+document.getElementById('bSave').onclick=()=>download(fname()+'_E'+D.etapa+'_'+fd(hoy())+'.json',dump(),'application/json');
+document.getElementById('bOpen').onclick=()=>ask('Abrir contrato','Elija el archivo .json del contrato, o pegue su contenido y pulse Aceptar.','',v=>{if(v.trim())load(v)},true);
+document.getElementById('pick').onclick=()=>document.getElementById('fIn').click();
+document.getElementById('fIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;f.text().then(t=>{try{dlg.close('no')}catch(x){}load(t)})};
+function load(t){try{const d=JSON.parse(t);if(d.formato!=='seguimiento-contrato-emov')throw 0;D=norm(d);save();render();toast('Abierto '+(D.c.codigo||'el contrato')+', etapa '+D.etapa)}catch(e){toast('El contenido no es un contrato de este formato.')}}
+document.getElementById('bNew').onclick=()=>ask('Nuevo contrato','Se descartará el borrador de este navegador. Escriba SI para confirmar.','',v=>{if(v.trim().toUpperCase()==='SI'){D=blank();save();render()}},false);
+document.getElementById('bPrint').onclick=()=>{try{print()}catch(e){toast('Use Ctrl+P para imprimir.')}};
+document.getElementById('bXls').onclick=()=>{const C=calc(),c=D.c,T=(t,head,rows)=>'<h3>'+esc(t)+'</h3><table border="1"><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table><br>';
+let h='<h2>Seguimiento de contrato · EMOV EP</h2>'+T('Ficha',['Campo','Valor'],[['Objeto',c.objeto],['Unidad requirente',c.unidad],['Tipo',lab(TIPOS_C,c.tipo)],['Procedimiento',lab(PROCS,c.proc)],['Código',c.codigo],['CPC',c.cpc],['Partida',c.partida],['Certificación',c.certNum+' · '+c.certMonto],['Presupuesto referencial',c.pref],['Monto adjudicado',c.monto],['Contratista',c.contratista],['RUC',c.ruc],['Administrador',c.admin],['Fiscalizador',c.fisc],['Suscripción',c.firma],['Inicio',c.inicio],['Plazo (días)',c.plazo],['Terminación',fd(C.f)],['Anticipo %',c.antic],['Etapa',ETAPAS[D.etapa-1]],['Avance real %',n1(C.real)],['Programado %',n1(C.pr)],['Índice de cumplimiento',n2(C.spi)],['Planillado',C.planillado],['Multas',C.mult]]);
+h+=T('Entregables',['#','Entregable','Criterio','Und','Cantidad','P. unitario','Total','Inicio','Fin','Real %'],D.ent.map((a,i)=>[i+1,a.desc,a.crit,a.und,a.cant,a.pu,val(a),a.ini,a.fin,a.av]));
+h+=T('Planillas',['Fecha','Período','Avance %','Valor','Estado'],D.pagos.map(p=>[p.fecha,p.periodo,p.fis,p.valor,p.est]));
+h+=T('Garantías',['Tipo','Póliza','Emisor','Monto','Vence'],D.gar.map(g=>[g.tipo,g.pol,g.aseg,g.monto,g.vence]));
+h+=T('Modificaciones',['Tipo','Fecha','Valor','Días','Justificación'],D.mods.map(m=>[m.tipo,m.fecha,m.valor,m.dias,m.ref]));
+h+=T('Multas',['Fecha','Causa','Días','Base','Tasa','Multa','Estado'],D.mul.map(m=>[m.fecha,m.causa,m.dias,m.base,m.tasa,n2(multa(m)),m.est]));
+h+=T('Novedades',['Fecha','Tipo','Descripción','Severidad','Responsable','Estado','Cierre'],D.nov.map(n=>[n.fecha,n.tipo,n.desc,n.sev,n.resp,n.est,n.cierre]));
+h+=T('Habilitantes',['Etapa','Documento','Base legal','Aplica','Cumplido','Fecha','Referencia'],DOCS.map(([e,k,n,b,f])=>{const d=D.docs[k]||{};return[ETAPAS[e-1],n,b,f(D)?'Sí':'No',d.ok?'Sí':'No',d.fecha||'',d.ref||'']}));
+download(fname()+'_'+fd(hoy())+'.xls','<html><head><meta charset="utf-8"><style>th{background:#1B6DB0;color:#fff}td,th{font-family:Cambria}</style></head><body>'+h+'</body></html>','application/vnd.ms-excel')};
+let rw=0;const ro=new ResizeObserver(()=>{const el=document.getElementById('fS');if(el&&Math.abs(el.clientWidth-rw)>8){rw=el.clientWidth;curva(calc())}});
+render();ro.observe(app);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
