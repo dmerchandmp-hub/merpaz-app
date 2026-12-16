@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#0B57A4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seguimiento de contratos CELEC SUR</title>
 <meta name="claude:search" content="Herramienta para administrar contratos públicos de una unidad de negocio de una empresa pública del sector eléctrico, desde la fase preparatoria hasta la liquidación: ficha del contrato, términos de referencia con entregables, documentación habilitante por etapa, pagos, garantías, modificaciones, multas, novedades y recepción. Valida cada etapa con controles de la LOSNCP reformada, su Reglamento General y la Ley Orgánica de Empresas Públicas; incluye tablero con curva S, Gantt y alertas, guarda como archivo, imprime y exporta a Excel.">
@@ -120,6 +120,7 @@ a.lk{color:var(--brand);text-decoration:underline;cursor:pointer}
 mark{background:#fff1a8;padding:0 1px}
 input.cell.inl{display:inline-block;width:90px;border-bottom:1px solid #999}
 .tri{display:grid;gap:2px}.tri label{display:grid;grid-template-columns:78px 1fr;align-items:center;font:12px Arial,sans-serif;color:var(--gray)}
+.bhelp{background:var(--brand)!important;color:#fff!important;border-color:#fff!important}.guia .gx{max-height:68vh;overflow:auto;font:14px/1.5 Arial,sans-serif}.guia details{border:1px solid #d5dbe2;border-radius:6px;margin:0 0 6px;padding:6px 10px}.guia summary{cursor:pointer;font-weight:700;color:var(--brand)}.guia ul{margin:6px 0;padding-left:20px}.guia li{margin:3px 0}
 .warnbox{border-left:5px solid var(--red);background:#fff5f4;padding:8px 12px;font-size:14px;margin:0 0 12px}
 .side{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:#fff;z-index:30;box-shadow:-6px 0 24px rgba(0,0,0,.2);padding:16px;overflow:auto;transform:translateX(105%);transition:transform .2s}
 .side.open{transform:none}
@@ -150,6 +151,7 @@ dialog textarea{width:100%;min-height:200px;font:13px ui-monospace,monospace;bor
 <div class="bar">
 <div class="blogo" id="logoA" role="img" aria-label="CELEC EP" title="Clic para cambiar el logo"></div>
 <h1>Seguimiento de contratos públicos<small>CELEC EP · Unidad de Negocio CELEC SUR</small></h1>
+<button class="btn bhelp" id="bHelp">▶ Cómo se utiliza</button>
 <button class="btn" id="bNew">Nuevo</button>
 <button class="btn" id="bOpen">Abrir</button>
 <button class="btn pri" id="bSave">Guardar archivo</button>
@@ -163,6 +165,16 @@ dialog textarea{width:100%;min-height:200px;font:13px ui-monospace,monospace;bor
 <nav class="line" aria-label="Etapa"><ol id="line"></ol></nav>
 <p class="note" id="note"></p>
 <nav class="nav" aria-label="Secciones" id="nav"></nav>
+<dialog id="dGuia" class="guia"><form method="dialog"><h2 style="margin-top:0;color:var(--brand)">Cómo se utiliza</h2><div class="gx">
+<p>Herramienta para seguir un contrato público de CELEC EP – Unidad de Negocio CELEC SUR desde la fase preparatoria hasta la liquidación, con los controles de la LOSNCP y su Reglamento General. Funciona en el navegador: no necesita cuenta ni instalación.</p>
+<details open><summary>1. Empezar</summary><ul><li>Al abrir se carga un <b>contrato de ejemplo</b> para conocer la herramienta. Pulse <b>Nuevo</b> y escriba SI para empezar en blanco.</li><li>Lo que escribe se guarda solo en <b>este navegador</b>. Para respaldar o pasar el contrato a otra persona use <b>Guardar archivo</b> (.json) y, para retomarlo, <b>Abrir</b>.</li><li>Use un archivo por contrato y guárdelo al cerrar cada etapa: el nombre lleva el código del proceso, la etapa y la fecha.</li></ul></details>
+<details><summary>2. Etapas y validación</summary><ul><li>La línea superior muestra las 6 etapas: Preparatoria, Precontractual, Suscripción y arranque, Ejecución, Recepción, y Liquidación y cierre.</li><li>En cada etapa solo se editan los campos que le corresponden; los demás quedan bloqueados.</li><li>El botón <b>Validación</b> abre la ficha de control: en rojo lo que falta, en amarillo lo que se puede justificar y en verde lo cumplido. <b>Ir</b> lleva al campo; el número de cada artículo abre su texto.</li><li>Para avanzar, escriba el nombre y cargo del responsable y pulse <b>Pasar a…</b>; queda registrado en el historial. <b>Devolver</b> regresa a la etapa anterior con el motivo.</li></ul></details>
+<details><summary>3. Ficha y documentos de base</summary><ul><li><b>Ficha</b>: objeto, tipo, procedimiento, presupuesto referencial, certificación, contratista, monto, administrador, plazo y anticipo. Revisa que el procedimiento corresponda al tipo y al monto (ínfima cuantía hasta USD 10.000).</li><li><b>Contrato, TDR y ET</b>: pegue el texto o cargue el archivo (.txt, .docx o .pdf con texto). La herramienta busca los contenidos obligatorios de los TDR (RG art. 78) o de las especificaciones técnicas (RG art. 77) y las cláusulas obligatorias del contrato (LOSNCP art. 82); usted confirma cada una y anota la cláusula. Los datos encontrados (monto, plazo, anticipo, RUC, código) se pasan a la ficha con <b>Usar este valor</b>.</li><li><b>Entregables</b>: cronograma valorado con criterio de aceptación y avance real; de aquí salen la curva S y el avance físico.</li></ul></details>
+<details><summary>4. Si integra la comisión técnica</summary><ul><li>Pestaña <b>Comisión técnica</b> (editable en las etapas Preparatoria y Precontractual).</li><li>Registre los miembros y sus declaraciones; la herramienta indica si corresponde comisión (desde USD 100.000) o servidor designado, y si participan los directores financiero y jurídico (desde USD 500.000).</li><li>Anote las fechas del cronograma: controla en días término la entrega de ofertas, apertura, convalidación (2 a 5 días), calificación (hasta 30) y adjudicación (desde 3).</li><li>Cargue los parámetros del pliego y las ofertas. La matriz aplica reglas de participación, convalidación, Cumple / No cumple, puntaje y orden de prelación, y explica cada descalificación con su artículo.</li><li>Registre la recomendación y use <b>Ver borrador del informe</b> para copiar el texto base del informe.</li></ul></details>
+<details><summary>5. Si es administrador del contrato</summary><ul><li><b>Administración</b>: fecha de designación, peticiones del contratista (respuesta en máximo 10 días término), atribuciones del RG art. 361 con su evidencia y la tabla de términos.</li><li><b>Planillas y pagos</b>: avance, amortización del anticipo, multas descontadas, fecha de pago (máximo 30 días término) y fotos de respaldo.</li><li><b>Garantías</b>: montos exigibles y alertas de vencimiento. <b>Modificaciones y multas</b>: límites por tipo, prórrogas (pedido en 15 días y autorización en 5) y debido proceso de multas (informe 7, defensa 5, acto 7).</li><li><b>Novedades</b>: registro de problemas; las de severidad alta abiertas impiden cerrar la ejecución. <b>Recepción y liquidación</b>: términos para el acta y riesgo de recepción presunta.</li></ul></details>
+<details><summary>6. Tablero, reportes y base normativa</summary><ul><li><b>Tablero</b>: avance real frente al programado, índice de cumplimiento, plazo, ejecución financiera, multas, alertas y gráficos.</li><li><b>Reporte / PDF</b> imprime todas las secciones; <b>Exportar a Excel</b> descarga las tablas.</li><li><b>Base normativa</b>: buscador con el texto de la LOSNCP y su Reglamento, y los parámetros que usan los controles (montos, porcentajes y feriados). Registre los feriados para que los días término se cuenten bien.</li></ul></details>
+<p class="hint">Es una herramienta de apoyo: no reemplaza el criterio de la comisión, del administrador ni de Asesoría Jurídica. Verifique la norma vigente en el Registro Oficial.</p>
+</div><p style="text-align:right;margin:10px 0 0"><button class="btn" value="x">Cerrar</button></p></form></dialog>
 <div class="page" id="app"></div>
 <aside class="side" id="side" aria-live="polite"></aside>
 <div class="msg" id="msg" role="status"></div>
@@ -874,6 +886,7 @@ h+=T('Peticiones del contratista',['Recibida','Asunto','Respondida','Oficio'],D.
 h+=T('Habilitantes',['Etapa','Documento','Base legal','Aplica','Cumplido','Fecha','Referencia'],DOCS.map(([e,k,n,b,f])=>{const d=D.docs[k]||{};return[ETAPAS[e-1],n,b,f(D)?'Sí':'No',d.ok?'Sí':'No',d.fecha||'',d.ref||'']}));
 download(fname()+'_'+fd(hoy())+'.xls','<html><head><meta charset="utf-8"><style>th{background:#0B57A4;color:#fff}td,th{font-family:Cambria}</style></head><body>'+h+'</body></html>','application/vnd.ms-excel')};
 let rw=0;const ro=new ResizeObserver(()=>{const el=document.getElementById('fS');if(el&&Math.abs(el.clientWidth-rw)>8){rw=el.clientWidth;curva(calc())}});
+document.getElementById('bHelp').onclick=()=>{const g=document.getElementById('dGuia');try{g.showModal()}catch(e){g.setAttribute('open','')}};
 render();ro.observe(app);
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
