@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Actividades Navideñas 24 de Diciembre</title>
-<meta name="claude:search" content="Página navideña para la noche del 24 de diciembre con fotos de la familia, un dado navideño con retos y juegos para jugar desde el teléfono: palabras revueltas, adivina la palabra, crucigramas pequeños, adivina la película por emojis y escenas, y preguntas de cultura general con tiempo. Incluye un marcador para el anfitrión con puntos por persona y por familia. Fondo verde pino con nieve, luces de colores, rojo y dorado. Parecido a una noche de juegos o trivia familiar.">
+<meta name="claude:search" content="Página navideña para la noche del 24 de diciembre con fotos de la familia, un dado navideño con retos y juegos para jugar desde el teléfono, con un video de cómo se usa: palabras revueltas, adivina la palabra, crucigramas pequeños, adivina la película por emojis y escenas, y preguntas de cultura general con tiempo. Incluye un marcador para el anfitrión con puntos por persona y por familia. Fondo verde pino con nieve, luces de colores, rojo y dorado. Parecido a una noche de juegos o trivia familiar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -230,6 +230,11 @@
   .hist{font-size:14px;color:#6b5b4b;padding-left:18px;margin:4px 0}
   .confirmar{background:#fff1f1;border:2px solid var(--rojo);border-radius:12px;padding:12px;margin-top:10px;text-align:center}
 
+  /* Video */
+  .bt-video{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#fff;color:var(--rojo);border:2px solid var(--oro);padding:10px 18px}
+  .bt-video svg{width:24px;height:24px}
+  .caja-video{max-width:380px;padding:22px 14px 14px}
+  .caja-video video{display:block;width:100%;max-height:70vh;aspect-ratio:480/864;background:#0f3d26;border-radius:12px}
   /* Dado navideño */
   .dado-pips{transition:transform .5s ease-out}
   .dado-pips .cara{padding:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center}
@@ -270,6 +275,7 @@
       </svg>
       <h1>Actividades Navideñas</h1>
       <div class="fecha">24 de Diciembre</div>
+      <div><button class="bt-video" data-video><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#c8102e"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Cómo se usa (video)</button></div>
       <p>El dado navideño, juegos de palabras, crucigramas, películas y preguntas para jugar todos desde el teléfono.</p>
     </div>
     <figure class="polaroid">
@@ -324,9 +330,10 @@
       <h2>Cómo jugamos</h2>
       <ol class="pasos">
         <li>Cada quien abre este enlace en su teléfono y elige su nombre arriba, en «En este teléfono juega».</li>
-        <li>Juega las actividades que quiera: palabras, crucigramas, películas y preguntas. Cada juego da puntos.</li>
+        <li>Juega el dado navideño y las demás actividades: palabras, crucigramas, películas y preguntas. Cada juego da puntos.</li>
         <li>Al terminar cada juego, le muestra su puntaje al anfitrión, que lo suma en el Marcador de su teléfono. Gana la persona y la familia con más puntos.</li>
       </ol>
+      <div class="btns" style="margin-top:14px"><button class="bt-pri" data-video>Ver el video de cómo se usa</button></div>
     </div>
     <div class="card">
       <h2>Álbum navideño</h2>
@@ -514,6 +521,15 @@
   </section>
 
   <footer>Feliz Navidad · Familia MERPAZ 2026</footer>
+</div>
+
+<!-- Video de cómo se usa -->
+<div class="modal" id="mVideo" role="dialog" aria-modal="true" aria-label="Cómo se usa">
+  <div class="caja caja-video">
+    <p class="quien" style="margin-top:4px"><b>Cómo se usa</b></p>
+    <video id="video" src="como-se-usa.mp4" poster="como-se-usa.jpg" controls playsinline preload="none"></video>
+    <div class="btns" style="margin-top:10px"><button class="bt-sec" id="cerrarVideo">Cerrar</button></div>
+  </div>
 </div>
 
 <!-- Resultado de cada juego -->
@@ -1177,6 +1193,15 @@ $("btTurno").onclick = ()=>{
     turnoRodando = false; $("btTurno").disabled = false;
   }, 1600);
 };
+
+// ---------- Video ----------
+document.addEventListener("click", e=>{ if(e.target.closest("[data-video]")){ $("mVideo").classList.add("abierto"); const v=$("video"); try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){} } });
+function cerrarVideo(){ const v=$("video"); try{ v.pause(); }catch(_){} $("mVideo").classList.remove("abierto"); }
+$("cerrarVideo").onclick = cerrarVideo;
+$("mVideo").addEventListener("click", e=>{ if(e.target.id==="mVideo") cerrarVideo(); });
+
+// Si una copia vieja quedó guardada en el teléfono, pedir la versión nueva
+try{ if(navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>{ if(r) r.update(); }).catch(()=>{}); }catch(_){}
 
 // ---------- Arranque ----------
 function start(data){
