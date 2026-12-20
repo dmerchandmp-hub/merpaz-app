@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Actividades Navideñas 24 de Diciembre</title>
-<meta name="claude:search" content="Página navideña para la noche del 24 de diciembre con fotos de la familia, un sorteo de amigo secreto con dado y juegos para jugar desde el teléfono: palabras revueltas, adivina la palabra, crucigramas pequeños, adivina la película por emojis y escenas, y preguntas de cultura general con tiempo. Incluye un marcador para el anfitrión con puntos por persona y por familia. Fondo verde pino con nieve, luces de colores, rojo y dorado. Parecido a una noche de juegos o trivia familiar.">
+<meta name="claude:search" content="Página navideña para la noche del 24 de diciembre con fotos de la familia, un dado navideño con retos y juegos para jugar desde el teléfono: palabras revueltas, adivina la palabra, crucigramas pequeños, adivina la película por emojis y escenas, y preguntas de cultura general con tiempo. Incluye un marcador para el anfitrión con puntos por persona y por familia. Fondo verde pino con nieve, luces de colores, rojo y dorado. Parecido a una noche de juegos o trivia familiar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -90,7 +90,7 @@
   .album img{display:block;width:100%;height:230px;object-fit:cover;border-radius:3px}
   .album figcaption{font-family:"Mountains of Christmas",Georgia,serif;font-size:21px;color:var(--rojo);text-align:center}
 
-  /* Sorteo (igual que antes) */
+  /* Participantes y dado */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:9px}
   .p{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid #efe4d2;font-size:15px;transition:.3s}
   .n{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;position:relative;
@@ -230,6 +230,20 @@
   .hist{font-size:14px;color:#6b5b4b;padding-left:18px;margin:4px 0}
   .confirmar{background:#fff1f1;border:2px solid var(--rojo);border-radius:12px;padding:12px;margin-top:10px;text-align:center}
 
+  /* Dado navideño */
+  .dado-pips{transition:transform .5s ease-out}
+  .dado-pips .cara{padding:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center}
+  .dado-pips .cara i{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset -2px -2px 3px rgba(0,0,0,.25)}
+  .reto{width:100%;background:#fff7dc;border:3px solid var(--oro);border-radius:16px;padding:14px;text-align:center}
+  .reto-tit{font-family:"Mountains of Christmas",Georgia,serif;font-size:30px;line-height:1.1;color:var(--rojo)}
+  .reto p{margin:6px 0 10px}
+  .secreto{background:var(--pino2);color:#fff;border-radius:12px;padding:12px;font-weight:900;font-size:20px;margin:0 0 10px}
+  .cuenta{font:900 44px/1 Lato,Arial,sans-serif;color:var(--rojo);margin:4px 0 10px}
+  .caras-lista{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
+  .caras-lista li{display:flex;gap:10px;align-items:center}
+  .mini{flex:0 0 34px;height:34px;border-radius:8px;background:var(--rojo);border:2px solid var(--oro);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:4px}
+  .mini i{width:6px;height:6px;border-radius:50%;background:#fff}
+  #ddSaltar{padding:8px 16px;min-height:40px;font-size:14px}
   /* Confeti */
   .confeti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
   .confeti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:confeti 2.6s ease-in forwards}
@@ -256,7 +270,7 @@
       </svg>
       <h1>Actividades Navideñas</h1>
       <div class="fecha">24 de Diciembre</div>
-      <p>Sorteo con el dado, juegos de palabras, crucigramas, películas y preguntas para jugar todos desde el teléfono.</p>
+      <p>El dado navideño, juegos de palabras, crucigramas, películas y preguntas para jugar todos desde el teléfono.</p>
     </div>
     <figure class="polaroid">
       <svg class="colgantes" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
@@ -284,7 +298,7 @@
   <nav aria-label="Actividades">
     <div class="tabs" id="tabs">
       <button class="tab" data-v="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 15,9 22,9 16.5,13.5 18.5,21 12,16.5 5.5,21 7.5,13.5 2,9 9,9" fill="currentColor"/></svg>Inicio</button>
-      <button class="tab" data-v="sorteo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="16" cy="16" r="1.7" fill="currentColor"/></svg>Sorteo</button>
+      <button class="tab" data-v="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="16" cy="16" r="1.7" fill="currentColor"/></svg>Dados</button>
       <button class="tab" data-v="palabras"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="9" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="5" width="9" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 16l2-7 2 7M5.3 13.5h2.4M15.5 9h3l-3 7h3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Palabras</button>
       <button class="tab" data-v="crucigrama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM9 3h6v6H9zM15 9h6v6h-6zM9 9h6v6H9zM9 15h6v6H9z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 3h6v6H3z" fill="currentColor"/></svg>Crucigramas</button>
       <button class="tab" data-v="peliculas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9l1-4 17-1 0 3z" fill="currentColor"/></svg>Películas</button>
@@ -298,7 +312,7 @@
     <div class="card">
       <h2>Programa de la noche</h2>
       <div class="actividades">
-        <button class="act" data-ir="sorteo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="10" fill="#c8102e" stroke="#f2c14e" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#fff"/><circle cx="44" cy="44" r="5" fill="#fff"/><circle cx="44" cy="20" r="5" fill="#fff"/><circle cx="20" cy="44" r="5" fill="#fff"/></svg><div><b>Sorteo del amigo secreto</b><span>El dado decide a quién le regala cada uno</span></div></button>
+        <button class="act" data-ir="dados"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="10" fill="#c8102e" stroke="#f2c14e" stroke-width="3"/><circle cx="20" cy="20" r="5" fill="#fff"/><circle cx="32" cy="32" r="5" fill="#fff"/><circle cx="44" cy="44" r="5" fill="#fff"/><circle cx="44" cy="20" r="5" fill="#fff"/><circle cx="20" cy="44" r="5" fill="#fff"/></svg><div><b>El dado navideño</b><span>Lanza el dado y cumple el reto que salga</span></div></button>
         <button class="act" data-ir="palabras"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="24" width="48" height="34" rx="4" fill="#1f7a46"/><rect x="4" y="16" width="56" height="12" rx="3" fill="#18663a"/><rect x="28" y="16" width="8" height="42" fill="#c8102e"/><path d="M32 16 C22 2 10 8 18 15Z M32 16 C42 2 54 8 46 15Z" fill="#c8102e"/></svg><div><b>Juegos de palabras</b><span>Palabras revueltas y adivina la palabra</span></div></button>
         <button class="act" data-ir="crucigrama"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="28" y="4" width="8" height="8" rx="2" fill="#c9a227"/><circle cx="32" cy="36" r="24" fill="#c8102e"/><path d="M10 30 Q32 40 54 30" stroke="#f2c14e" stroke-width="4" fill="none"/><path d="M9 42 Q32 52 55 42" stroke="#fff" stroke-width="3" fill="none"/><circle cx="24" cy="24" r="5" fill="#ff8a96"/></svg><div><b>Crucigramas pequeños</b><span>Tres crucigramas de siete palabras</span></div></button>
         <button class="act" data-ir="peliculas"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 C18 6 14 20 14 34 L8 46 H56 L50 34 C50 20 46 6 32 6Z" fill="#f2c14e" stroke="#c9961a" stroke-width="2"/><circle cx="32" cy="52" r="6" fill="#c9961a"/><path d="M26 6 Q32 0 38 6" stroke="#c8102e" stroke-width="4" fill="none"/></svg><div><b>Películas y escenas</b><span>Adivina la película navideña</span></div></button>
@@ -328,46 +342,36 @@
     </div>
   </section>
 
-  <!-- SORTEO -->
-  <section class="vista" id="v-sorteo">
-    <div class="banner"><img data-foto="perros" alt="Tres jóvenes con perritos vestidos de duendes junto al árbol"><div class="txt"><h2>Sorteo de la Novena</h2><p>Cada participante tiene un número. El dado decide a quién le regala. Nadie sale con alguien de su propia familia.</p></div></div>
+  <!-- DADOS -->
+  <section class="vista" id="v-dados">
+    <div class="banner"><img data-foto="perros" alt="Tres jóvenes con perritos vestidos de duendes junto al árbol"><div class="txt"><h2>El dado navideño</h2><p>Cada quien lanza el dado en su turno y cumple el reto que salga.</p></div></div>
     <div class="card">
-      <h2>Participantes</h2>
-      <div class="grid" id="lista"></div>
-    </div>
-    <div class="card">
-      <h2>El dado</h2>
+      <div class="marca"><span id="ddRonda"></span><span id="ddDoble"></span></div>
       <div class="escena">
-        <div class="turnoTxt" id="turnoTxt"></div>
-        <div class="dado-zona"><div class="dado" id="dado">
-          <div class="cara f1">?</div><div class="cara f2">?</div><div class="cara f3">?</div>
-          <div class="cara f4">?</div><div class="cara f5">?</div><div class="cara f6">?</div>
+        <div class="turnoTxt" id="ddTurno"></div>
+        <div class="dado-zona"><div class="dado dado-pips" id="ddDado">
+          <div class="cara f1"></div><div class="cara f2"></div><div class="cara f3"></div>
+          <div class="cara f4"></div><div class="cara f5"></div><div class="cara f6"></div>
         </div></div>
-        <div class="resultado" id="resultado"></div>
-        <div class="btns">
-          <button class="bt-dado" id="btDado">Lanzar el dado</button>
-          <button class="bt-sec" id="btReiniciar">Reiniciar sorteo</button>
+        <div class="btns"><button class="bt-dado" id="ddLanzar">Lanzar el dado</button></div>
+        <div class="reto" id="ddReto" hidden>
+          <div class="reto-tit" id="ddRetoTit"></div>
+          <p id="ddRetoTxt"></p>
+          <div id="ddExtra"></div>
+          <div class="btns">
+            <button class="bt-pri" id="ddBien"></button>
+            <button class="bt-sec" id="ddMal">No lo logró</button>
+          </div>
         </div>
+        <div class="msg" id="ddMsg"></div>
+        <button class="bt-sec" id="ddSaltar">Pasar el turno</button>
       </div>
     </div>
     <div class="card">
-      <h2>¿A quién le regalo?</h2>
-      <p class="nota" style="margin-top:0">Cada persona toca <b>Ver</b> en su propio nombre, sin que nadie más mire la pantalla. Al cerrar, se vuelve a ocultar.</p>
-      <table>
-        <thead><tr><th>#</th><th>Participante</th><th></th></tr></thead>
-        <tbody id="tabla"></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <details>
-        <summary>Editar familias y participantes</summary>
-        <p class="nota">Una familia por línea, nombres separados por coma. Al aplicar, se reinicia el sorteo y se vuelven a numerar.</p>
-        <textarea id="config"></textarea>
-        <div class="btns" style="justify-content:flex-start;margin-top:10px">
-          <button class="bt-sec" id="btAplicar">Aplicar cambios</button>
-        </div>
-        <p class="err" id="err"></p>
-      </details>
+      <h2>Los retos del dado</h2>
+      <ol class="caras-lista" id="ddLista"></ol>
+      <p class="nota">Los puntos se suman solos en el Marcador de este teléfono. Lo mejor es jugar el dado en el teléfono del anfitrión, pasándolo de mano en mano.</p>
+      <div class="btns" style="justify-content:flex-start"><label for="ddOrden" class="nota" style="margin:0;align-self:center">Empieza:</label><select id="ddOrden"></select></div>
     </div>
   </section>
 
@@ -496,26 +500,20 @@
         <div class="btns"><button class="bt-pri" id="btSiBorrar">Sí, borrar</button><button class="bt-sec" id="btNoBorrar">No</button></div>
       </div>
     </div>
+    <div class="card">
+      <details>
+        <summary>Editar familias y participantes</summary>
+        <p class="nota">Una familia por línea, nombres separados por coma. Los puntos ya sumados se conservan para los nombres que sigan igual.</p>
+        <textarea id="config"></textarea>
+        <div class="btns" style="justify-content:flex-start;margin-top:10px">
+          <button class="bt-sec" id="btAplicar">Aplicar cambios</button>
+        </div>
+        <p class="err" id="err"></p>
+      </details>
+    </div>
   </section>
 
   <footer>Feliz Navidad · Familia MERPAZ 2026</footer>
-</div>
-
-<!-- Ventana privada del sorteo -->
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Amigo secreto">
-  <div class="caja">
-    <div class="paso1" id="paso1">
-      <p class="quien" id="m1"></p>
-      <p>Asegúrate de que nadie más esté viendo la pantalla.</p>
-      <div class="btns"><button class="bt-dado" id="btRevelar">Sí, soy yo. Mostrar</button><button class="bt-sec" id="btCancelar">Cancelar</button></div>
-    </div>
-    <div id="paso2" style="display:none">
-      <p class="quien" id="m2"></p>
-      <div class="regalo" id="mRegalo"></div>
-      <p class="aviso">Es secreto. No se lo cuentes a nadie.</p>
-      <div class="btns"><button class="bt-dado" id="btCerrar">Listo, ocultar</button></div>
-    </div>
-  </div>
 </div>
 
 <!-- Resultado de cada juego -->
@@ -606,7 +604,7 @@ const PREGUNTAS = [
 
 const COLORES = ["#c8102e","#1f7a46","#c9961a","#2563a8","#7b2d8e","#d2601a","#0f8a8a","#8a5a2b"];
 const FOCOS = ["#ff3b3b","#ffd23f","#3bd16f","#3b9bff","#ff7ad9"];
-const VISTAS = ["inicio","sorteo","palabras","crucigrama","peliculas","preguntas","marcador"];
+const VISTAS = ["inicio","dados","palabras","crucigrama","peliculas","preguntas","marcador"];
 const CLAVE = "merpaz-navidad-24";
 
 const $ = id => document.getElementById(id);
@@ -626,11 +624,11 @@ $("nieve").innerHTML = Array.from({length:40},()=>{
 }).join("");
 
 // ---------- Estado guardado ----------
-let S = {cfg:CONFIG_INICIAL, jugador:"", pts:{}, hist:[], sorteo:null};
-let P = [], orden = [], paso = 0, asignado = {}, recibido = new Set(), rodando = false, viendo = null;
+let S = {cfg:CONFIG_INICIAL, jugador:"", pts:{}, hist:[], dd:null};
+let P = [];
 
 function guardar(){
-  S.sorteo = {n:P.length, orden, paso, asignado};
+  S.dd = {turno:dd.turno, inicio:dd.inicio, ronda:dd.ronda};
   try{ localStorage.setItem(CLAVE, JSON.stringify(S)); }catch(e){}
 }
 function leer(){
@@ -667,7 +665,7 @@ function opcionesJugadores(sel, valor){
 function pintarJugador(){ opcionesJugadores($("selJugador"), S.jugador); }
 $("selJugador").onchange = e=>{ S.jugador = e.target.value; guardar(); };
 
-// ---------- Sorteo (igual que antes) ----------
+// ---------- Participantes ----------
 function parsear(txt){
   const out = [];
   txt.split("\n").map(l=>l.trim()).filter(Boolean).forEach((linea,f)=>{
@@ -675,100 +673,101 @@ function parsear(txt){
   });
   return out;
 }
-function factible(givers, receivers){
-  const matchR = new Map();
-  function intentar(g, visto){
-    for(const r of receivers){
-      if(r===g || P[r].fam===P[g].fam || visto.has(r)) continue;
-      visto.add(r);
-      if(!matchR.has(r) || intentar(matchR.get(r), visto)){ matchR.set(r,g); return true; }
-    }
-    return false;
-  }
-  for(const g of givers){ if(!intentar(g,new Set())) return false; }
-  return true;
-}
-function iniciar(txt, previo){
+function iniciar(txt){
   const lista = parsear(txt);
   if(lista.length<2){ $("err").textContent="Se necesitan al menos 2 participantes."; return false; }
-  const prev = P;
-  P = lista.map((p,i)=>({...p,num:i+1}));
-  const todos = P.map((_,i)=>i);
-  if(!factible(todos,todos)){ P = prev; $("err").textContent="Con estas familias no es posible un sorteo válido (una familia tiene más de la mitad de los participantes)."; return false; }
   $("err").textContent="";
+  P = lista.map((p,i)=>({...p,num:i+1}));
   S.cfg = txt;
-  orden = todos.slice(); paso = 0; asignado = {}; recibido = new Set();
-  if(previo && previo.n===P.length && Array.isArray(previo.orden)){
-    orden = previo.orden; paso = previo.paso|0; asignado = previo.asignado||{};
-    Object.values(asignado).forEach(r=>recibido.add(+r));
-  }
-  caras($("dado"),"?"); $("resultado").innerHTML="";
-  pintar(); pintarJugador(); guardar(); return true;
-}
-function pintar(){
-  const actual = orden[paso];
-  $("lista").innerHTML = P.map((p,i)=>{
-    const cls = ["p"];
-    if(i===actual && paso<orden.length) cls.push("turno");
-    return `<div class="${cls.join(" ")}"><span class="n" style="background:${COLORES[p.fam%COLORES.length]}">${p.num}</span><span>${esc(p.nombre)}<span class="fam">Familia ${p.fam+1}</span></span></div>`;
-  }).join("");
-  if(paso<orden.length){
-    $("turnoTxt").innerHTML = `Turno de <b>${P[actual].num}. ${esc(P[actual].nombre)}</b><br><span style="font-size:15px">Lanza el dado para ver a quién le regala</span>`;
-    $("btDado").disabled = false;
-  } else {
-    $("turnoTxt").innerHTML = `<b>¡Sorteo completo!</b><br><span style="font-size:15px">Feliz Navidad</span>`;
-    $("btDado").disabled = true;
-  }
-  $("tabla").innerHTML = orden.filter(g=>asignado[g]!==undefined).map(g=>
-    `<tr><td>${P[g].num}</td><td>${esc(P[g].nombre)}</td><td><button class="bt-ver" data-g="${g}">Ver</button></td></tr>`
-  ).join("") || `<tr><td colspan="3" style="color:#888">Aún nadie ha lanzado el dado.</td></tr>`;
-}
-function abrir(g){
-  viendo = g;
-  $("m1").innerHTML = `¿Eres <b>${esc(P[g].nombre)}</b>?`;
-  $("paso1").style.display = ""; $("paso2").style.display = "none";
-  $("modal").classList.add("abierto");
-}
-function revelar(){
-  const r = asignado[viendo];
-  $("m2").innerHTML = `${esc(P[viendo].nombre)}, te toca regalarle a:`;
-  $("mRegalo").textContent = `${P[r].nombre}`;
-  $("paso1").style.display = "none"; $("paso2").style.display = "";
-}
-function cerrar(){
-  $("modal").classList.remove("abierto");
-  $("mRegalo").textContent = ""; $("m2").textContent = ""; viendo = null;
+  pintarJugador(); ddOpciones(); guardar(); return true;
 }
 function caras(dado, txt){ dado.querySelectorAll(".cara").forEach(c=>c.textContent=txt); }
-function lanzar(){
-  if(rodando || paso>=orden.length) return;
-  rodando = true; $("btDado").disabled = true; $("resultado").innerHTML="";
-  const g = orden[paso];
-  const restantesG = orden.slice(paso+1);
-  const libres = P.map((_,i)=>i).filter(i=>!recibido.has(i));
-  const candidatos = barajar(libres.filter(r=>r!==g && P[r].fam!==P[g].fam))
-    .filter(r=>factible(restantesG, libres.filter(x=>x!==r)));
-  const elegido = candidatos[0];
-  const dado = $("dado");
-  dado.classList.add("rodando");
-  const cambio = setInterval(()=>caras(dado,1+Math.floor(Math.random()*P.length)),90);
-  setTimeout(()=>{
-    clearInterval(cambio);
-    dado.classList.remove("rodando");
-    caras(dado,"★");
-    asignado[g]=elegido; recibido.add(elegido); paso++;
-    $("resultado").innerHTML = `<b>${esc(P[g].nombre)}</b> ya tiene su amigo secreto.<br><span style="font-size:15px">Lo puede ver tocando <b>Ver</b> en su nombre.</span>`;
-    pintar(); guardar();
-    rodando = false;
-  },2200);
+$("btAplicar").onclick = ()=>{ if(iniciar($("config").value)){ dd.turno = dd.inicio = 0; dd.ronda = 1; ddCerrar(); ddPintar(); pintarMarcador(); guardar(); } };
+
+// ---------- Dado navideño ----------
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const pips = n => Array.from({length:9},(_,i)=>PIPS[n].includes(i)?"<i></i>":"<span></span>").join("");
+const CARA_DE = {f1:1,f2:6,f3:3,f4:4,f5:5,f6:2};
+const GIRO = {1:"rotateX(0deg) rotateY(0deg)",6:"rotateY(180deg)",3:"rotateY(-90deg)",4:"rotateY(90deg)",5:"rotateX(-90deg)",2:"rotateX(90deg)"};
+const RETOS = {
+  1:{t:"Villancico", p:2, txt:"Canta el comienzo de un villancico. Si alguien adivina cuál es, ganas los puntos."},
+  2:{t:"Mímica de película", p:2, txt:"Mira la película en secreto y actúala sin hablar. Tienes 1 minuto para que la adivinen."},
+  3:{t:"Pregunta rápida", p:1, txt:"Responde en voz alta antes de que se acabe el reloj."},
+  4:{t:"Regalo del duende", p:3, txt:"¡Suerte navideña! Ganas puntos sin hacer nada."},
+  5:{t:"Cinco en diez", p:2, txt:"Di 5 cosas navideñas en 10 segundos, sin repetir."},
+  6:{t:"¡Otra vez y doble!", p:0, txt:"Lanza de nuevo: el reto que salga vale el doble."}
+};
+let dd = {turno:0, inicio:0, ronda:1, cara:0, doble:false, rodando:false, timer:null, pts:0};
+document.querySelectorAll("#ddDado .cara").forEach(c=>{ const cl=[...c.classList].find(x=>CARA_DE[x]); c.innerHTML = pips(CARA_DE[cl]); });
+$("ddLista").innerHTML = [1,2,3,4,5,6].map(n=>`<li><span class="mini">${pips(n)}</span><span><b>${RETOS[n].t}</b> · ${n===6?"repite y duplica":RETOS[n].p+(RETOS[n].p===1?" punto":" puntos")}<br><span class="nota">${RETOS[n].txt}</span></span></li>`).join("");
+function ddOpciones(){
+  $("ddOrden").innerHTML = P.map((p,i)=>`<option value="${i}"${i===dd.inicio?" selected":""}>${p.num}. ${esc(p.nombre)}</option>`).join("");
 }
-$("btDado").onclick = lanzar;
-$("btReiniciar").onclick = ()=>iniciar($("config").value);
-$("tabla").addEventListener("click", e=>{ const b = e.target.closest(".bt-ver"); if(b) abrir(+b.dataset.g); });
-$("btRevelar").onclick = revelar;
-$("btCancelar").onclick = cerrar;
-$("btCerrar").onclick = cerrar;
-$("btAplicar").onclick = ()=>iniciar($("config").value);
+$("ddOrden").onchange = e=>{ dd.inicio = dd.turno = +e.target.value; dd.ronda = 1; ddCerrar(); ddPintar(); guardar(); };
+function ddPintar(){
+  if(dd.turno>=P.length) dd.turno = 0;
+  const p = P[dd.turno];
+  $("ddTurno").innerHTML = `Turno de <b>${p.num}. ${esc(p.nombre)}</b><br><span style="font-size:15px">Familia ${p.fam+1}</span>`;
+  $("ddRonda").textContent = `Ronda ${dd.ronda}`;
+  $("ddDoble").innerHTML = dd.doble ? "<b>El próximo reto vale doble</b>" : "";
+}
+function ddCuenta(seg, el){
+  if(dd.timer) clearInterval(dd.timer);
+  let t = seg; el.textContent = t;
+  dd.timer = setInterval(()=>{ t--; el.textContent = t>0 ? t : "¡Tiempo!"; if(t<=0){ clearInterval(dd.timer); dd.timer = null; } }, 1000);
+}
+function ddCerrar(){ if(dd.timer){ clearInterval(dd.timer); dd.timer = null; } $("ddReto").hidden = true; $("ddExtra").innerHTML = ""; $("ddLanzar").disabled = false; }
+function ddReto(n){
+  const r = RETOS[n];
+  dd.cara = n; dd.pts = r.p * (dd.doble ? 2 : 1);
+  $("ddRetoTit").textContent = r.t;
+  $("ddRetoTxt").textContent = r.txt + (dd.doble ? " Este reto vale doble." : "");
+  $("ddBien").textContent = n===4 ? `Recibir +${dd.pts}` : `¡Lo logró! +${dd.pts}`;
+  $("ddMal").hidden = n===4;
+  let extra = "";
+  if(n===2){ const m = PELICULAS[Math.floor(Math.random()*PELICULAS.length)]; extra = `<div class="secreto" id="ddSecreto" hidden>${esc(m.t)}</div><div class="btns" style="margin-bottom:10px"><button class="bt-oro" id="ddVer">Ver la película en secreto</button><button class="bt-sec" id="ddMin">Iniciar 1 minuto</button></div><div class="cuenta" id="ddCuenta"></div>`; }
+  if(n===3){ const q = PREGUNTAS[Math.floor(Math.random()*PREGUNTAS.length)]; extra = `<p class="pregunta">${esc(q[0])}</p><div class="cuenta" id="ddCuenta"></div><div class="secreto" id="ddResp" hidden>${esc(q[1][0])}</div><div class="btns" style="margin-bottom:10px"><button class="bt-oro" id="ddVerResp">Ver respuesta</button></div>`; }
+  if(n===5){ extra = `<div class="cuenta" id="ddCuenta">10</div><div class="btns" style="margin-bottom:10px"><button class="bt-oro" id="ddDiez">Empezar los 10 segundos</button></div>`; }
+  $("ddExtra").innerHTML = extra;
+  $("ddReto").hidden = false;
+  if(n===3) ddCuenta(15, $("ddCuenta"));
+}
+$("ddExtra").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.id==="ddVer"){ const s = $("ddSecreto"); s.hidden = !s.hidden; b.textContent = s.hidden ? "Ver la película en secreto" : "Ocultar la película"; }
+  if(b.id==="ddMin"){ $("ddSecreto").hidden = true; $("ddVer").textContent = "Ver la película en secreto"; ddCuenta(60, $("ddCuenta")); }
+  if(b.id==="ddVerResp"){ $("ddResp").hidden = false; b.hidden = true; if(dd.timer){ clearInterval(dd.timer); dd.timer = null; } }
+  if(b.id==="ddDiez"){ ddCuenta(10, $("ddCuenta")); b.disabled = true; }
+});
+function ddSiguiente(){
+  ddCerrar(); dd.doble = false;
+  dd.turno = (dd.turno+1) % P.length;
+  if(dd.turno===dd.inicio) dd.ronda++;
+  ddPintar(); guardar();
+}
+$("ddLanzar").onclick = ()=>{
+  if(dd.rodando || !$("ddReto").hidden) return;
+  dd.rodando = true; $("ddLanzar").disabled = true; $("ddMsg").textContent = ""; $("ddMsg").className = "msg";
+  const n = 1 + Math.floor(Math.random()*6);
+  const d = $("ddDado");
+  d.style.transform = ""; d.classList.add("rodando");
+  setTimeout(()=>{
+    d.classList.remove("rodando");
+    d.style.transform = `rotateX(-14deg) rotateY(16deg) ${GIRO[n]}`;
+    dd.rodando = false;
+    if(n===6){ dd.doble = true; $("ddMsg").textContent = "¡Salió 6! Lanza otra vez: el reto vale doble."; $("ddMsg").className = "msg ok"; $("ddLanzar").disabled = false; ddPintar(); }
+    else { $("ddMsg").textContent = `Salió ${n}`; ddReto(n); }
+  }, 1500);
+};
+$("ddBien").onclick = ()=>{
+  const p = P[dd.turno];
+  sumar(p.nombre, dd.pts, "Dado: " + RETOS[dd.cara].t);
+  $("ddMsg").textContent = `${p.nombre} suma ${dd.pts} ${dd.pts===1?"punto":"puntos"}.`; $("ddMsg").className = "msg ok";
+  if(dd.pts>=3) confeti();
+  ddSiguiente();
+};
+$("ddMal").onclick = ()=>{ $("ddMsg").textContent = "¡Será en la próxima!"; $("ddMsg").className = "msg"; ddSiguiente(); };
+$("ddSaltar").onclick = ()=>{ if(dd.rodando) return; $("ddMsg").textContent = ""; ddSiguiente(); };
 
 // ---------- Fin de juego, foto sorpresa y confeti ----------
 let fin = {pts:0, juego:"", otra:null, sumado:false};
@@ -1184,11 +1183,15 @@ function start(data){
   leer();
   if(data && typeof data==="object" && data.cfg) Object.assign(S, data);
   $("config").value = S.cfg;
-  if(!iniciar(S.cfg, S.sorteo)){ $("config").value = CONFIG_INICIAL; iniciar(CONFIG_INICIAL); }
+  delete S.sorteo;
+  if(S.dd && typeof S.dd==="object"){ dd.turno = S.dd.turno|0; dd.inicio = S.dd.inicio|0; dd.ronda = Math.max(1, S.dd.ronda|0); }
+  if(!iniciar(S.cfg)){ $("config").value = CONFIG_INICIAL; iniciar(CONFIG_INICIAL); }
+  if(dd.inicio>=P.length) dd.inicio = 0;
+  ddOpciones(); ddPintar();
   rvNuevo(); adNuevo(); cwCargar(0); peNuevo();
   mostrar((location.hash||"").slice(1)||"inicio");
 }
-window.claude?.hot?.snapshot?.(()=>{ S.sorteo = {n:P.length, orden, paso, asignado}; return S; });
+window.claude?.hot?.snapshot?.(()=>{ S.dd = {turno:dd.turno, inicio:dd.inicio, ronda:dd.ronda}; return S; });
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
 </script>
