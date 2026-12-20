@@ -649,11 +649,12 @@ function mostrar(v){
 }
 function ir(v, desdeInicio){
   const h = v==="inicio" ? "" : v;
-  if((location.hash||"").slice(1)===h) mostrar(v); else location.hash = h;
+  mostrar(v);
+  if((location.hash||"").slice(1)!==h) location.hash = h;
   const y = $("v-"+v).getBoundingClientRect().top + window.scrollY - 64;
   if(Math.abs(window.scrollY - y) > 4) window.scrollTo({top:y, behavior:"smooth"});
 }
-window.addEventListener("hashchange", ()=>mostrar((location.hash||"").slice(1)||"inicio"));
+window.addEventListener("hashchange", ()=>{ const v=(location.hash||"").slice(1)||"inicio"; if(!$("v-"+v)?.classList.contains("activa")) mostrar(v); });
 $("tabs").addEventListener("click", e=>{ const b=e.target.closest(".tab"); if(b) ir(b.dataset.v); });
 document.querySelector(".actividades").addEventListener("click", e=>{ const b=e.target.closest(".act"); if(b) ir(b.dataset.ir, true); });
 $("albAnt").onclick = ()=>$("album").scrollBy({left:-$("album").clientWidth*.8, behavior:"smooth"});
