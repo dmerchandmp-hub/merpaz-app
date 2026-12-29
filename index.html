@@ -953,7 +953,10 @@ let offlineReady=false;
 function updOffline(){const el=$('#offl');if(!el)return;if(!/^https?:/.test(location.protocol)){el.textContent='';return}el.className='offl'+(offlineReady?' ok':'');el.textContent=offlineReady?'Lista para usar sin conexión':'Preparando uso sin conexión…'}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
  navigator.serviceWorker.register('sw.js').then(reg=>{navigator.serviceWorker.ready.then(()=>{offlineReady=true;updOffline()});
-  const showUpd=w=>{$('#upd').innerHTML=`<div class="upd"><span>Nueva versión disponible</span><button class="btn" style="min-height:36px;padding:6px 12px" id="updBtn">Actualizar</button></div>`;$('#updBtn').onclick=()=>w.postMessage('skip')};
+  const showUpd=w=>{$('#upd').innerHTML=`<div class="upd"><span>Nueva versión disponible</span><button class="btn" style="min-height:36px;padding:6px 12px" id="updBtn">Actualizar</button></div>`;$('#updBtn').onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;bt.textContent='Actualizando…';try{w.postMessage('skip')}catch(_){}
+   await new Promise(r=>setTimeout(r,1500));
+   try{const ks=(await caches.keys()).filter(k=>k.startsWith('merpaz-app-v'));for(const k of ks.slice(0,-1))await caches.delete(k)}catch(_){}
+   location.reload()}};
   if(reg.waiting&&navigator.serviceWorker.controller)showUpd(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpd(w)})})}).catch(()=>{});
  let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!rl){rl=true;location.reload()}});
