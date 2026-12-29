@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Gestión empresarial</title>
+<meta name="description" content="Nómina, contabilidad, facturación, ventas, producción e inventario para pequeñas y medianas empresas, con informes en PDF. Merpaz Consultores.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#141821"><meta name="apple-mobile-web-app-title" content="Gestión"><meta property="og:title" content="Gestión empresarial, Merpaz Consultores"><meta property="og:image" content="https://dmerchandmp-hub.github.io/merpaz-app/gestion-empresarial/icon-512.png">
+<link rel="stylesheet" href="estilo.css"><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div id="cuerpo"><aside id="lado"><img src="logo.png" alt="Merpaz Consultores" width="646" height="388"><b>Gestión empresarial</b><nav id="menu" aria-label="Módulos"></nav></aside><div>
+<div id="barra"><button id="bm">Menú</button><img src="logo.png" alt="Merpaz Consultores" width="73" height="44"><b>Gestión empresarial</b><select id="emp" aria-label="Empresa"></select><div id="busq"><input type="search" id="bus" placeholder="Buscar en la empresa" aria-label="Buscar en toda la empresa" autocomplete="off"><div id="res"></div></div><button id="tema" data-a="tema" aria-label="Cambiar entre fondo claro y oscuro"></button></div>
+<p id="demo">Empresas y personas ficticias. Los cambios en estos ejemplos se pierden al recargar. Para guardar, cree su empresa en la lista de arriba: queda solo en este equipo.</p>
+<main></main></div></div>
+<dialog id="dlg"></dialog><div id="aviso" role="status"></div>
+<script src="local.js"></script><script src="nucleo.js"></script><script src="demo.js"></script><script src="informes.js"></script><script src="app.js"></script><script defer src="jspdf.js"></script><script defer src="autotable.js"></script>
+</body></html>
