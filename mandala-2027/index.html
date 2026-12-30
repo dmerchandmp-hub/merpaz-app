@@ -558,17 +558,16 @@ async function lista2(){
   R(0,0,W,H,'#fff');R(0,0,W,300,'#25110a');R(0,300,W,12,'#e2ad38');
   caja('Mi lista para cumplir en '+S.year,W/2,110,W-2*M,130,100,900,'#f7d673');caja((S.name?S.name+' · ':'')+'Familia Pazmiño Barreto',W/2,225,W-2*M,70,52,700,'#fff3d2');
   R(M,370,W-2*M,210,'#5a2c08');caja(S.goal.trim()?'Mi meta: '+S.goal.trim():'Mi meta: ______________________________',W/2,475,W-2*M-80,180,74,900,'#fff');
-  const an=(W-2*M-50)/2,al=560;
+  const largo=S.actions.some(a=>a.slice(NA).some(x=>x.trim())),an=(W-2*M-50)/2,al=largo?560:512;
   for(let k=0;k<8;k++){const x=M+(k%2)*(an+50),y=630+(k>>1)*(al+24);R(x,y,an,74,'#efb43c');caja(S.pillars[k].trim()||'________________',x+an/2,y+38,an-40,66,44,900,'#2a1503');
-    if(!S.actions[k].slice(NA).some(x=>x.trim())){for(let j=0;j<NA;j++){const q=y+96+j*228,v=S.actions[k][j].trim();
+    if(!S.actions[k].slice(NA).some(x=>x.trim())){for(let j=0;j<NA;j++){const q=y+92+j*(largo?228:210),v=S.actions[k][j].trim();
       if(v)caja(v,x+an/2,q+42,an-30,88,46,700,'#2a1503');else R(x+20,q+74,an-40,2,'#cdb27a');
       const mw=(an-20)/12;'EFMAMJJASOND'.split('').forEach((m,i)=>{const X=x+10+i*mw;g.strokeStyle='#c98f1c';g.lineWidth=4;g.strokeRect(X+4,q+98,mw-8,mw-8);g.font=`700 34px ${F}`;g.fillStyle='#b98a35';g.textAlign='center';g.textBaseline='middle';g.fillText(m,X+mw/2,q+98+(mw-8)/2)})}continue}
     for(let j=0;j<8;j++){const q=y+86+j*58;g.strokeStyle='#c98f1c';g.lineWidth=4;g.strokeRect(x+6,q+8,36,36);const v=S.actions[k][j].trim();
       if(v){let z=38;do{g.font=`500 ${z}px ${F}`;z-=2}while(g.measureText(v).width>an-70&&z>14);g.fillStyle='#2a1503';g.textAlign='left';g.textBaseline='middle';g.fillText(v,x+62,q+28)}else R(x+62,q+46,an-70,2,'#cdb27a')}}
-  const y=2990;R(M,y,W-2*M,4,'#e2ad38');
-  caja(TODAS[2][0],W/2,y+80,W-2*M-100,120,48,700,'#2a1503');
-  caja(TODAS[3][0],W/2,y+200,W-2*M-100,100,40,500,'#8c0d14');
-  [['Firma',M+100],['Testigo de la familia',W-M-900]].forEach(([n,x])=>{R(x,y+385,800,3,'#2a1503');caja(n,x+400,y+425,800,60,38,500,'#2a1503')});
+  const y=largo?2972:2790,e=largo?.74:1;R(M,y,W-2*M,4,'#e2ad38');
+  [[0,85,'#8c0d14'],[2,215,'#2a1503'],[3,340,'#8c0d14']].forEach(([n,d,c])=>caja(TODAS[n][0],W/2,y+d*e,W-2*M-100,112*e,44*e,700,c));
+  [['Firma',M+100],['Testigo de la familia',W-M-900]].forEach(([n,x])=>{const f=largo?3420:3340;R(x,f,800,3,'#2a1503');caja(n,x+400,f+40,800,60,38,500,'#2a1503')});
   return new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
 }
 /* arma un PDF A4 con una imagen por página, sin librerías */
