@@ -52,6 +52,7 @@ body #frase cite{font:600 16px/1.5 Signika,sans-serif;color:#fff3d2;-webkit-text
 body #frase button{border-color:#f0b02c;color:#fff3d2}
 body #frase select,body #frase input,body .gente select,body .gente input{background:#0c0704;border-color:#f0b02c;color:#fff3d2;box-shadow:0 0 7px #ffae2155}
 body #foto{background:var(--metal);padding:6px;border-radius:9px;box-shadow:0 0 22px #ffae21cc}
+#falta{flex:1 0 100%;order:-1;border:2px solid #ffd257;border-radius:10px;background:#2a1204;padding:9px 14px;font-size:18px;font-weight:600;color:#fff3d2;text-align:center}#falta b{color:#ffd257;font-weight:700}
 body #como b{color:#ffd257}
 body #hoja{background:#2a1204;box-shadow:0 0 0 2px #ffe08a,0 0 26px #ffae21bb;border-radius:9px}
 body .bl{background:#c98f2c}
@@ -164,7 +165,8 @@ h1{font-size:clamp(26px,4.6vw,42px)}
     <div class="seg" role="group" aria-label="Modo">
       <button id="mEscribir">Escribir</button><button id="mMarcar">Marcar cumplidas</button>
     </div>
-    <div class="her"><button id="des">Deshacer</button><button id="reh">Rehacer</button><button id="siguiente" class="full">Siguiente vacía</button></div>
+    <p id="falta"></p>
+    <div class="her"><button id="des">Deshacer</button><button id="reh">Rehacer</button><button id="siguiente" class="full">Ir a lo que falta</button></div>
   </div>
 
 <style>
@@ -477,6 +479,9 @@ function todo(){
   $('av').innerHTML=avatar();$('avatar').setAttribute('aria-pressed',S.achieved);
   $('avatar').title=S.achieved?'Quitar la marca de meta cumplida':'Tócalo cuando cumplas la meta y se encenderá completo';$('avatar').setAttribute('aria-label','Avatar mandala: marcar la meta como cumplida');
   $('mEscribir').setAttribute('aria-pressed',modo==='escribir');$('mMarcar').setAttribute('aria-pressed',modo==='marcar');
+  const okM=!!S.goal.trim();
+  $('falta').hidden=modo==='marcar'||S.example;
+  $('falta').innerHTML=!okM||p<8?`Tienes que llenar <b>1 meta</b> y <b>8 pilares</b>. Llevas ${okM?1:0} de 1 meta y ${p} de 8 pilares.`:n<TOT?`¡Meta y pilares listos! Ahora llena <b>2 acciones por pilar</b>. Llevas ${n} de ${TOT}.`:'<b>¡Hoja completa!</b> Ya puedes generar tu PDF.';
   $('como').hidden=modo==='marcar';$('siguiente').hidden=modo==='marcar'||!vacia();
   $('des').disabled=!atras.length;$('reh').disabled=!delante.length;document.body.classList.toggle('moviendo',!!mv);
   const ej=S.example;$('aviso').hidden=!ej&&!avisoP&&!mv;
